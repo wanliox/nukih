@@ -104,3 +104,16 @@ export async function runInventory(options = {}) {
     target,
   };
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const opts = parseArgs(process.argv.slice(2));
+  runInventory(opts)
+    .then(({ moved, bytes, dryRun, target }) => {
+      const verb = dryRun ? 'Discovered' : 'Archived';
+      console.log(`${verb} ${moved} legacy file(s) (${bytes} bytes) -> ${target}`);
+    })
+    .catch((error) => {
+      console.error(`inventory-legacy: ${error.message}`);
+      process.exitCode = 1;
+    });
+}
