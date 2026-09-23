@@ -22,3 +22,25 @@ import {
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const defaultRoot = resolve(here, '..');
+
+export function parseArgs(argv) {
+  const options = { root: defaultRoot, source: null, dryRun: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--dry-run') {
+      options.dryRun = true;
+    } else if (arg === '--root' || arg === '--source') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) {
+        throw new LegacyArchiveError(`Missing value for ${arg}`, 'INVALID_ARGUMENT');
+      }
+      options[arg === '--root' ? 'root' : 'source'] = resolve(value);
+      i += 1;
+    } else {
+      throw new LegacyArchiveError(`Unknown option: ${arg}`, 'INVALID_ARGUMENT');
+    }
+  }
+  options.source ??= options.root;
+  return options;
+}
+
