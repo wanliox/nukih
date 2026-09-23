@@ -10,3 +10,23 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LegacyArchiveError, verifyLegacyArchive } from '../src/legacy.js';
 
+const here = fileURLToPath(new URL('.', import.meta.url));
+const defaultRoot = resolve(here, '..');
+const LEGACY_NAME = /^[a-z]{5}-\d{5}\.md$/;
+
+export function parseArgs(argv) {
+  let root = defaultRoot;
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--root') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) {
+        throw new LegacyArchiveError('Missing value for --root', 'INVALID_ARGUMENT');
+      }
+      root = resolve(value);
+      i += 1;
+    } else {
+      throw new LegacyArchiveError(`Unknown option: ${argv[i]}`, 'INVALID_ARGUMENT');
+    }
+  }
+  return { root };
+}
