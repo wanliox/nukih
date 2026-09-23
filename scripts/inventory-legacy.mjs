@@ -44,3 +44,63 @@ export function parseArgs(argv) {
   return options;
 }
 
+export async function runInventory(options = {}) {
+  const root = resolve(options.root ?? defaultRoot);
+  const source = resolve(options.source ?? root);
+  const target = join(root, 'docs', 'legacy');
+  const dryRun = Boolean(options.dryRun);
+
+  const names = await collectLegacyFiles(source);
+  if (names.length === 0) {
+    return { moved: 0, bytes: 0, dryRun, target };
+  }
+
+  const entries = [];
+  for (const name of names) {
+    const srcPath = join(source, name);
+    const dstPath = join(target, name);
+    const buffer = await readFile(srcPath);
+    const digest = sha256(buffer);
+
+    if (!dryRun) {
+      await mkdir(target, { recursive: true });
+      await copyFile(srcPath, dstPath);
+      const copied = await readFile(dstPath);
+      if (sha256(copied) !== digest || copied.length !== buffer.length) {
+        throw new LegacyArchiveError(`Copy verification failed for ${name}`, 'COPY_MISMATCH');
+      }
+      await unlink(srcPath);
+    }
+
+    entries.push({
+      file: name,
+      bytes: buffer.length,
+      sha256: digest,
+      crlf: buffer.includes(Buffer.from('\r\n')),
+      updatedAt: null,
+      column: null,
+      topic: null,
+      title: null,
+      sourceCount: 0,
+    });
+  }
+
+  // Enrich with parsed metadata from the verified copies (or originals in dry-run).
+  const metadataRoot = dryRun ? source : target;
+  const indexed = await buildIndexEntries(metadataRoot);
+  const byName = new Map(indexed.map((e) => [e.file, e]));
+  const merged = entries.map((e) => ({ ...e, ...byName.get(e.file) }));
+
+  if (!dryRun) {
+    await mkdir(target, { recursive: true });
+    await writeFile(join(root, INDEX_FILE), renderIndex(merged), 'utf8');
+    await writeFile(join(root, MANIFEST_FILE), `${JSON.stringify(renderManifest(merged), null, 2)}\n`, 'utf8');
+  }
+
+  return {
+    moved: merged.length,
+    bytes: merged.reduce((sum, e) => sum + e.bytes, 0),
+    dryRun,
+    target,
+  };
+}
