@@ -120,3 +120,55 @@ export function sha256(bufferOrString) {
   return createHash('sha256').update(bufferOrString).digest('hex');
 }
 
+export async function inspectLegacyFile(filePath) {
+  assertNonEmptyString(filePath, 'File path');
+  const resolved = resolve(filePath);
+  const buffer = await readFile(resolved);
+  const info = await stat(resolved);
+  if (!info.isFile()) {
+    throw new LegacyArchiveError(`Not a regular file: ${resolved}`, 'INVALID_FILE');
+  }
+  let parsed;
+  try {
+    parsed = parseLegacyDocument(buffer.toString('utf8'));
+  } catch (error) {
+    throw new LegacyArchiveError(`${basename(resolved)}: ${error.message}`, 'INVALID_DOCUMENT');
+  }
+  return {
+    file: basename(resolved),
+    bytes: buffer.length,
+    sha256: sha256(buffer),
+    crlf: buffer.includes(Buffer.from('\r\n')),
+    updatedAt: parsed.updatedAt,
+    column: parsed.column,
+    topic: parsed.topic,
+    title: parsed.title,
+    sourceCount: parsed.sourceCount,
+  };
+}
+
+export async function collectLegacyFiles(directory, { strictNames = true } = {}) {
+  assertNonEmptyString(directory, 'Directory path');
+  const entries = await readdir(directory, { withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .filter((entry) => !strictNames || LEGACY_FILENAME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+export async function buildIndexEntries(directory) {
+  assertNonEmptyString(directory, 'Directory path');
+  const names = await collectLegacyFiles(directory);
+  const entries = [];
+  for (const name of names) {
+    entries.push(await inspectLegacyFile(join(directory, name)));
+  }
+  return entries;
+}
+
+function escapeCell(value) {
+  const text = value === null || value === undefined ? '' : String(value);
+  return text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
