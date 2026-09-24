@@ -72,3 +72,17 @@ test('parseLegacyDocument rejects empty, untitled and malformed documents', () =
   assert.throws(() => parseLegacyDocument('\r\n摘要\r\n正文\r\n'), LegacyArchiveError);
   assert.throws(() => parseLegacyDocument('Title\r\n摘要\r\nOnly summary\r\n'), LegacyArchiveError);
 });
+
+test('collectLegacyFiles filters by legacy naming convention and sorts', async () => {
+  const { dir, cleanup } = await fixture();
+  try {
+    await writeFile(join(dir, 'zzzzz-00002.md'), SAMPLE);
+    await writeFile(join(dir, 'aaaaa-00001.md'), SAMPLE);
+    await writeFile(join(dir, 'README.md'), '# Not legacy');
+    await writeFile(join(dir, 'bad-name.md'), SAMPLE);
+    assert.deepEqual(await collectLegacyFiles(dir), ['aaaaa-00001.md', 'zzzzz-00002.md']);
+    assert.deepEqual(await collectLegacyFiles(dir, { strictNames: false }), ['aaaaa-00001.md', 'bad-name.md', 'README.md', 'zzzzz-00002.md']);
+  } finally {
+    await cleanup();
+  }
+});
