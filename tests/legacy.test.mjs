@@ -39,3 +39,36 @@ const SAMPLE = [
   '| 来源：https://github.com/example/repo/commit/abc123',
   '',
 ].join('\r\n');
+
+async function fixture() {
+  const dir = await mkdtemp(join(tmpdir(), 'nukih-legacy-'));
+  return {
+    dir,
+    async cleanup() {
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+test('parseLegacyDocument extracts metadata, sections and sources from CRLF input', () => {
+  const doc = parseLegacyDocument(SAMPLE);
+  assert.equal(doc.title, '第六届中国（厦门）国际跨境电商展览会将凸显对接实效');
+  assert.equal(doc.updatedAt, '09-24 2026-09-24 00:29(UTC+8)');
+  assert.equal(doc.column, 'AI Builders Digest');
+  assert.equal(doc.topic, '第六届中国（厦门）国际跨境电商展览会将凸显对接实效');
+  assert.match(doc.summary, /中跨展新闻通气会通报/);
+  assert.match(doc.body, /20余场高品质配套活动/);
+  assert.doesNotMatch(doc.body, /\(完\)/);
+  assert.equal(doc.sourceCount, 2);
+  assert.deepEqual(doc.sources, [
+    { headline: '黑芝麻智能 A1000 芯片商用，大算力、低功耗。', url: 'https://github.com/example/repo/blob/main/first.md' },
+    { headline: '柔性电池技术突破，可穿戴设备续航能力实现翻倍提升。', url: 'https://github.com/example/repo/commit/abc123' },
+  ]);
+});
+
+test('parseLegacyDocument rejects empty, untitled and malformed documents', () => {
+  assert.throws(() => parseLegacyDocument(''), LegacyArchiveError);
+  assert.throws(() => parseLegacyDocument('   '), LegacyArchiveError);
+  assert.throws(() => parseLegacyDocument('\r\n摘要\r\n正文\r\n'), LegacyArchiveError);
+  assert.throws(() => parseLegacyDocument('Title\r\n摘要\r\nOnly summary\r\n'), LegacyArchiveError);
+});
