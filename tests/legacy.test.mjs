@@ -86,3 +86,97 @@ test('collectLegacyFiles filters by legacy naming convention and sorts', async (
     await cleanup();
   }
 });
+
+test('renderIndex / renderManifest / parseManifest / parseIndexRows round-trip', () => {
+  const entry = {
+    file: 'aaaaa-00001.md',
+    bytes: SAMPLE.length,
+    sha256: sha256(SAMPLE),
+    crlf: true,
+    updatedAt: '09-24 2026-09-24 00:29(UTC+8)',
+    column: 'AI Builders Digest',
+    topic: 'Topic with | pipe',
+    sourceCount: 2,
+  };
+  const index = renderIndex([entry]);
+  assert.match(index, /Documents: 1/);
+  assert.match(index, /Topic with \\\| pipe/);
+  const rows = parseIndexRows(index);
+  assert.equal(rows.size, 1);
+  assert.deepEqual(rows.get(entry.file), { bytes: entry.bytes, sha256: entry.sha256 });
+
+  const manifest = renderManifest([entry]);
+  assert.equal(manifest.count, 1);
+  assert.deepEqual(parseManifest(JSON.stringify(manifest)).files[0].file, entry.file);
+  assert.throws(() => parseManifest('{bad json'), /Invalid manifest JSON/);
+  assert.throws(() => parseManifest('{"version":99,"files":[]}'), /version 1/);
+  assert.throws(() => renderIndex('not-an-array'), /entries must be an array/);
+});
+
+test('verifyLegacyArchive detects intact, missing, corrupt and extra files', async () => {
+  const { dir, cleanup } = await fixture();
+  try {
+    const a = 'aaaaa-00001.md';
+    const b = 'bbbbb-00002.md';
+    await writeFile(join(dir, a), SAMPLE, 'utf8');
+    await writeFile(join(dir, b), SAMPLE, 'utf8');
+
+    const entries = [
+      {
+        file: a,
+        bytes: Buffer.byteLength(SAMPLE),
+        sha256: sha256(SAMPLE),
+        crlf: true,
+        updatedAt: '09-24 2026-09-24 00:29(UTC+8)',
+        column: 'AI Builders Digest',
+        topic: null,
+        sourceCount: 2,
+      },
+      {
+        file: b,
+        bytes: Buffer.byteLength(SAMPLE),
+        sha256: sha256(SAMPLE),
+        crlf: true,
+        updatedAt: '09-24 2026-09-24 00:29(UTC+8)',
+        column: 'AI Builders Digest',
+        topic: null,
+        sourceCount: 2,
+      },
+    ];
+    const indexText = renderIndex(entries);
+    const manifestText = JSON.stringify(renderManifest(entries));
+
+    let report = await verifyLegacyArchive(dir, { indexText, manifestText });
+    assert.equal(report.ok, true);
+    assert.equal(report.expectedCount, 2);
+
+    await writeFile(join(dir, a), SAMPLE.replace('20余场', '30余场'), 'utf8');
+    report = await verifyLegacyArchive(dir, { indexText, manifestText });
+    assert.equal(report.ok, false);
+    assert.equal(report.mismatched.length, 1);
+    assert.equal(report.mismatched[0].file, a);
+
+    await copyFile(join(dir, b), join(dir, 'ccccc-00003.md'));
+    report = await verifyLegacyArchive(dir, { indexText, manifestText });
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.unexpected, ['ccccc-00003.md']);
+    assert.equal(report.indexMismatch.length, 0);
+
+    await rm(join(dir, b));
+    report = await verifyLegacyArchive(dir, { indexText, manifestText });
+    assert.deepEqual(report.missing, [b]);
+
+    const tamperedIndex = indexText.replace(`\`${sha256(SAMPLE)}\``, `\`${'0'.repeat(64)}\``);
+    await writeFile(join(dir, b), SAMPLE, 'utf8');
+    report = await verifyLegacyArchive(dir, { indexText: tamperedIndex, manifestText });
+    assert.equal(report.ok, false);
+    assert.ok(report.indexMismatch.length > 0);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('sha256 is deterministic for UTF-8 buffers and strings', () => {
+  assert.equal(sha256(SAMPLE), sha256(Buffer.from(SAMPLE, 'utf8')));
+  assert.notEqual(sha256(SAMPLE), sha256(`${SAMPLE} `));
+});
