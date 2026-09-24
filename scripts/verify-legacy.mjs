@@ -30,3 +30,15 @@ export function parseArgs(argv) {
   }
   return { root };
 }
+
+export async function runVerify(options = {}) {
+  const root = resolve(options.root ?? defaultRoot);
+  const legacyDir = join(root, 'docs', 'legacy');
+  const report = await verifyLegacyArchive(legacyDir);
+  const rootLeftovers = (await readdir(root, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && LEGACY_NAME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+
+  return { ...report, rootLeftovers, ok: report.ok && rootLeftovers.length === 0 };
+}
