@@ -7,3 +7,18 @@ import { fileURLToPath } from 'node:url';
 
 export const CONFIG_VERSION = 1;
 
+export const LAYOUT = Object.freeze({
+  core: 'src/core',
+  config: 'src/config',
+  entrypoints: 'src/entrypoints',
+  interfaces: 'src/interfaces',
+  legacyShims: 'src/legacy-shims',
+  docs: 'docs',
+  legacyDir: 'docs/legacy',
+  indexFile: 'docs/legacy/INDEX.md',
+  manifestFile: 'docs/legacy/manifest.json',
+});
+
+export const LEGACY_DIR = LAYOUT.legacyDir;
+export const INDEX_FILE = LAYOUT.indexFile;
+export const MANIFEST_FILE = LAYOUT.manifestFile;
