@@ -22,3 +22,15 @@ export const LAYOUT = Object.freeze({
 export const LEGACY_DIR = LAYOUT.legacyDir;
 export const INDEX_FILE = LAYOUT.indexFile;
 export const MANIFEST_FILE = LAYOUT.manifestFile;
+
+/** Root-level digest archives use a five-letter/five-digit basename. */
+export const LEGACY_FILENAME = /^[a-z]{5}-\d{5}\.md$/;
+
+/** Default repository root derived from src/config/ location. */
+export const DEFAULT_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+export const CLI_OPTIONS = Object.freeze({
+  '--root': { key: 'root', kind: 'path' },
+  '--source': { key: 'source', kind: 'path' },
+  '--dry-run': { key: 'dryRun', kind: 'boolean' },
+});
