@@ -53,3 +53,43 @@ export function renderIndex(entries, { basePath = LEGACY_DIR } = {}) {
   return `${lines.join('\n')}\n`;
 }
 
+export function renderManifest(entries, { basePath = LEGACY_DIR } = {}) {
+  assertArray(entries, 'entries');
+  assertNonEmptyString(basePath, 'Base path');
+  return {
+    version: 1,
+    generatedBy: 'scripts/inventory-legacy.mjs',
+    basePath,
+    count: entries.length,
+    totalBytes: entries.reduce((sum, e) => sum + e.bytes, 0),
+    files: entries.map((e) => ({
+      file: e.file,
+      bytes: e.bytes,
+      sha256: e.sha256,
+      crlf: e.crlf,
+      updatedAt: e.updatedAt,
+      column: e.column,
+      topic: e.topic,
+      sourceCount: e.sourceCount,
+    })),
+  };
+}
+
+export function parseManifest(jsonText) {
+  assertNonEmptyString(jsonText, 'Manifest text');
+  let data;
+  try {
+    data = JSON.parse(jsonText);
+  } catch (error) {
+    throw new LegacyArchiveError(`Invalid manifest JSON: ${error.message}`, 'INVALID_MANIFEST', { cause: error });
+  }
+  if (data?.version !== 1 || !Array.isArray(data.files)) {
+    throw new LegacyArchiveError('Manifest must be version 1 with a files array', 'INVALID_MANIFEST');
+  }
+  for (const item of data.files) {
+    if (typeof item?.file !== 'string' || typeof item?.sha256 !== 'string' || !Number.isInteger(item?.bytes)) {
+      throw new LegacyArchiveError('Manifest contains an invalid file entry', 'INVALID_MANIFEST');
+    }
+  }
+  return data;
+}
