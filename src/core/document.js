@@ -103,3 +103,10 @@ export function parseLegacyDocument(text) {
     sourceCount: sources.length,
   };
 }
+
+export function sha256(bufferOrString) {
+  if (!Buffer.isBuffer(bufferOrString) && typeof bufferOrString !== 'string') {
+    throw new LegacyArchiveError('sha256 expects a Buffer or string', 'INVALID_ARGUMENT');
+  }
+  return createHash('sha256').update(bufferOrString).digest('hex');
+}
