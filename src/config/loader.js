@@ -121,3 +121,8 @@ export function loadConfig(options = {}) {
     manifestFile: MANIFEST_FILE,
   });
 }
+
+/** Convenience helper for entrypoints that need a target file path. */
+export function configPath(config, relativeFile) {
+  return join(config.root, relativeFile);
+}
