@@ -92,3 +92,32 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
   }
   return result;
 }
+
+/**
+ * Build a fully validated configuration from raw CLI or programmatic options.
+ * Calling loadConfig on an already-loaded config is idempotent.
+ */
+export function loadConfig(options = {}) {
+  assertPlainObject(options, 'Configuration', ConfigError);
+
+  const root = resolve(resolvePath(DEFAULT_ROOT, options.root, 'root'));
+  const source = resolvePath(root, options.source ?? root, 'source');
+  const legacyDir = resolveWithinRoot(root, options.legacyDir ?? LAYOUT.legacyDir, 'legacyDir');
+  const indexPath = resolveWithinRoot(root, options.indexPath ?? INDEX_FILE, 'indexPath');
+  const manifestPath = resolveWithinRoot(root, options.manifestPath ?? MANIFEST_FILE, 'manifestPath');
+  const strictNames = options.strictNames === undefined ? true : ensureBoolean(options.strictNames, 'strictNames');
+  const dryRun = ensureBoolean(options.dryRun, 'dryRun');
+
+  return Object.freeze({
+    root,
+    source,
+    legacyDir,
+    indexPath,
+    manifestPath,
+    strictNames,
+    dryRun,
+    defaultRoot: DEFAULT_ROOT,
+    indexFile: INDEX_FILE,
+    manifestFile: MANIFEST_FILE,
+  });
+}
