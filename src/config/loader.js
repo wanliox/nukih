@@ -50,3 +50,45 @@ export function resolvePath(root, candidate, label) {
  * Parse command-line arguments into typed options.
  * Supports both `--flag value` and `--flag=value` forms.
  */
+export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS } = {}) {
+  assertPlainObject(argv === null ? {} : argv, 'argv', ConfigError);
+  if (!Array.isArray(argv)) {
+    throw new ConfigError('argv must be an array', 'INVALID_ARGUMENT');
+  }
+  assertPlainObject(defaults, 'defaults', ConfigError);
+  assertPlainObject(options, 'options', ConfigError);
+
+  const result = { ...defaults };
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = assertNonEmptyString(argv[i], 'Argument', ConfigError);
+    const eq = token.indexOf('=');
+    const flag = eq === -1 ? token : token.slice(0, eq);
+    const inlineValue = eq === -1 ? undefined : token.slice(eq + 1);
+    const spec = options[flag];
+    if (!spec) {
+      throw new ConfigError(`Unknown option: ${flag}`, 'INVALID_ARGUMENT');
+    }
+
+    if (spec.kind === 'boolean') {
+      if (inlineValue !== undefined) {
+        throw new ConfigError(`Option ${flag} does not take a value`, 'INVALID_ARGUMENT');
+      }
+      result[spec.key] = true;
+      continue;
+    }
+
+    let value = inlineValue;
+    if (value === undefined) {
+      value = argv[i + 1];
+      if (value === undefined || value === '' || value.startsWith('--')) {
+        throw new ConfigError(`Missing value for ${flag}`, 'INVALID_ARGUMENT');
+      }
+      i += 1;
+    }
+    if (value.trim() === '') {
+      throw new ConfigError(`Missing value for ${flag}`, 'INVALID_ARGUMENT');
+    }
+    result[spec.key] = spec.kind === 'path' ? resolve(value) : value;
+  }
+  return result;
+}
