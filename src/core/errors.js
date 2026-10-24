@@ -1,0 +1,12 @@
+/**
+ * Shared error types and argument guards for the archive core layer.
+ * Core must not import from configuration, entrypoints, or interfaces.
+ */
+
+export class LegacyArchiveError extends Error {
+  constructor(message, code = 'LEGACY_ARCHIVE_ERROR', options = {}) {
+    super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
+    this.name = 'LegacyArchiveError';
+    this.code = code;
+  }
+}
