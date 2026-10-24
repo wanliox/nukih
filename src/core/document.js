@@ -137,3 +137,26 @@ export async function inspectLegacyFile(filePath) {
     sourceCount: parsed.sourceCount,
   };
 }
+
+export async function collectLegacyFiles(directory, { strictNames = true } = {}) {
+  assertNonEmptyString(directory, 'Directory path');
+  if (typeof strictNames !== 'boolean') {
+    throw new LegacyArchiveError('strictNames must be a boolean', 'INVALID_ARGUMENT');
+  }
+  const entries = await readdir(directory, { withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .filter((entry) => !strictNames || LEGACY_FILENAME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+export async function buildIndexEntries(directory) {
+  assertNonEmptyString(directory, 'Directory path');
+  const names = await collectLegacyFiles(directory);
+  const entries = [];
+  for (const name of names) {
+    entries.push(await inspectLegacyFile(join(directory, name)));
+  }
+  return entries;
+}
