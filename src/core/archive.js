@@ -93,3 +93,21 @@ export function parseManifest(jsonText) {
   }
   return data;
 }
+
+export function parseIndexRows(indexText) {
+  assertNonEmptyString(indexText, 'Index text');
+  const rows = new Map();
+  const pattern = /^\| \[([^|\]]+\.md)\]\([^)]+\) \| (\d+) \| `([0-9a-f]{64})` \|/;
+  for (const line of splitLines(indexText)) {
+    const match = line.match(pattern);
+    if (!match) continue;
+    rows.set(match[1], { bytes: Number(match[2]), sha256: match[3] });
+  }
+  return rows;
+}
+
+/**
+ * Verify that the archive matches both manifest.json and INDEX.md exactly.
+ * Returns a report; throws LegacyArchiveError only for structural problems
+ * such as a missing or unreadable manifest.
+ */
