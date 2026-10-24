@@ -111,3 +111,48 @@ export function parseIndexRows(indexText) {
  * Returns a report; throws LegacyArchiveError only for structural problems
  * such as a missing or unreadable manifest.
  */
+export async function verifyLegacyArchive(directory, { indexText, manifestText } = {}) {
+  assertNonEmptyString(directory, 'Directory path');
+  const manifest = parseManifest(manifestText ?? await readFile(join(directory, 'manifest.json'), 'utf8'));
+  const index = parseIndexRows(indexText ?? await readFile(join(directory, 'INDEX.md'), 'utf8'));
+  const actual = new Set(await collectLegacyFiles(directory, { strictNames: false }));
+  const expected = new Set(manifest.files.map((f) => f.file));
+
+  const missing = [...expected].filter((f) => !actual.has(f)).sort();
+  const unexpected = [...actual].filter((f) => !expected.has(f)).sort();
+  const mismatched = [];
+  const indexMismatch = [];
+
+  for (const item of manifest.files) {
+    if (!actual.has(item.file)) continue;
+    const path = join(directory, item.file);
+    const buffer = await readFile(path);
+    const digest = sha256(buffer);
+    if (buffer.length !== item.bytes || digest !== item.sha256) {
+      mismatched.push({
+        file: item.file,
+        expectedBytes: item.bytes,
+        actualBytes: buffer.length,
+        expectedSha256: item.sha256,
+        actualSha256: digest,
+      });
+    }
+    const row = index.get(item.file);
+    if (!row || row.bytes !== item.bytes || row.sha256 !== item.sha256) {
+      indexMismatch.push(item.file);
+    }
+  }
+  const extraIndexRows = [...index.keys()].filter((f) => !expected.has(f)).sort();
+
+  return {
+    ok: missing.length === 0 && unexpected.length === 0 && mismatched.length === 0
+      && indexMismatch.length === 0 && extraIndexRows.length === 0,
+    expectedCount: expected.size,
+    actualCount: actual.size,
+    missing,
+    unexpected,
+    mismatched,
+    indexMismatch,
+    extraIndexRows,
+  };
+}
