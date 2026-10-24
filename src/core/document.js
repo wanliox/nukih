@@ -110,3 +110,30 @@ export function sha256(bufferOrString) {
   }
   return createHash('sha256').update(bufferOrString).digest('hex');
 }
+
+export async function inspectLegacyFile(filePath) {
+  assertNonEmptyString(filePath, 'File path');
+  const resolved = resolve(filePath);
+  const buffer = await readFile(resolved);
+  const info = await stat(resolved);
+  if (!info.isFile()) {
+    throw new LegacyArchiveError(`Not a regular file: ${resolved}`, 'INVALID_FILE');
+  }
+  let parsed;
+  try {
+    parsed = parseLegacyDocument(buffer.toString('utf8'));
+  } catch (error) {
+    throw new LegacyArchiveError(`${basename(resolved)}: ${error.message}`, 'INVALID_DOCUMENT', { cause: error });
+  }
+  return {
+    file: basename(resolved),
+    bytes: buffer.length,
+    sha256: sha256(buffer),
+    crlf: buffer.includes(Buffer.from('\r\n')),
+    updatedAt: parsed.updatedAt,
+    column: parsed.column,
+    topic: parsed.topic,
+    title: parsed.title,
+    sourceCount: parsed.sourceCount,
+  };
+}
