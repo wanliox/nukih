@@ -18,3 +18,10 @@ export class ConfigError extends LegacyArchiveError {
   }
 }
 
+export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveError) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ErrorType(`${label} must be a non-empty string`, 'INVALID_ARGUMENT');
+  }
+  return value;
+}
+
