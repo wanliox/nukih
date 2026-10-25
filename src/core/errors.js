@@ -25,3 +25,16 @@ export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveErro
   return value;
 }
 
+export function assertArray(value, label, ErrorType = LegacyArchiveError) {
+  if (!Array.isArray(value)) {
+    throw new ErrorType(`${label} must be an array`, 'INVALID_ARGUMENT');
+  }
+  return value;
+}
+
+export function assertPlainObject(value, label, ErrorType = LegacyArchiveError) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ErrorType(`${label} must be an object`, 'INVALID_ARGUMENT');
+  }
+  return value;
+}
