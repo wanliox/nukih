@@ -10,3 +10,11 @@ export class LegacyArchiveError extends Error {
     this.code = code;
   }
 }
+
+export class ConfigError extends LegacyArchiveError {
+  constructor(message, code = 'INVALID_CONFIG', options = {}) {
+    super(message, code, options);
+    this.name = 'ConfigError';
+  }
+}
+
