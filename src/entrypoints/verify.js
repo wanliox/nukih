@@ -32,3 +32,20 @@ export async function runVerify(options = {}) {
     ok: report.ok && rootLeftovers.length === 0,
   };
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runVerify(parseArgs(process.argv.slice(2)))
+    .then((report) => {
+      if (!report.ok) {
+        console.error('Legacy archive verification FAILED');
+        console.error(JSON.stringify(report, null, 2));
+        process.exitCode = 1;
+        return;
+      }
+      console.log(`Legacy archive OK: ${report.expectedCount} files verified byte-for-byte.`);
+    })
+    .catch((error) => {
+      console.error(`verify-legacy: ${error.message}`);
+      process.exitCode = 1;
+    });
+}
