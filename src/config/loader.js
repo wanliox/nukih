@@ -14,10 +14,7 @@ import { CLI_OPTIONS, DEFAULT_ROOT, INDEX_FILE, LAYOUT, MANIFEST_FILE } from './
 
 function ensureBoolean(value, label) {
   if (value === undefined) return false;
-  if (typeof value !== 'boolean') {
-    throw new ConfigError(`${label} must be a boolean`, 'INVALID_CONFIG');
-  }
-  return value;
+  return assertBoolean(value, label, ConfigError);
 }
 
 function ensureString(value, label) {
