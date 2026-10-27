@@ -6,6 +6,7 @@
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
   ConfigError,
+  assertBoolean,
   assertNonEmptyString,
   assertPlainObject,
 } from '../core/errors.js';
