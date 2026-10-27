@@ -9,7 +9,7 @@ import {
   assertBoolean,
   assertNonEmptyString,
   assertPlainObject,
-} from '../core/errors.js';
+} from '../utils/index.js';
 import { CLI_OPTIONS, DEFAULT_ROOT, INDEX_FILE, LAYOUT, MANIFEST_FILE } from './defaults.js';
 
 function ensureBoolean(value, label) {
