@@ -39,3 +39,13 @@ export async function copyAndVerify(srcPath, dstPath) {
   }
   return copy;
 }
+
+/** Write UTF-8 text, creating parent directories only when requested via callers. */
+export async function writeUtf8(filePath, text) {
+  assertNonEmptyString(filePath, 'File path');
+  await writeFile(filePath, text, 'utf8');
+}
+
+export function joinPath(...parts) {
+  return join(...parts);
+}
