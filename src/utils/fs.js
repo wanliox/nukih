@@ -23,3 +23,19 @@ export async function listMarkdownFiles(directory, { strictNames = true, namePat
 const LEGACY_NAME = /^[a-z]{5}-\d{5}\.md$/;
 
 /** Read a file and compute its integrity metadata in one pass. */
+export async function readFileWithDigest(filePath) {
+  assertNonEmptyString(filePath, 'File path');
+  const buffer = await readFile(filePath);
+  return { buffer, bytes: buffer.length, sha256: sha256(buffer), crlf: hasCrlf(buffer) };
+}
+
+/** Copy a file and confirm byte-for-byte equality with the source. */
+export async function copyAndVerify(srcPath, dstPath) {
+  const source = await readFileWithDigest(srcPath);
+  await copyFile(srcPath, dstPath);
+  const copy = await readFileWithDigest(dstPath);
+  if (copy.bytes !== source.bytes || copy.sha256 !== source.sha256) {
+    throw new LegacyArchiveError(`Copy verification failed for ${srcPath}`, 'COPY_MISMATCH');
+  }
+  return copy;
+}
