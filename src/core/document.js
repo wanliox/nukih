@@ -96,7 +96,7 @@ export function parseLegacyDocument(text) {
     pendingHeadline = line;
   }
 
-  return {
+  return immutable({
     title,
     updatedAt,
     column,
