@@ -105,7 +105,7 @@ export function parseLegacyDocument(text) {
     body,
     sources,
     sourceCount: sources.length,
-  };
+  });
 }
 
 export function sha256(bufferOrString) {
