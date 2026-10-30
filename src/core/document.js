@@ -6,7 +6,16 @@
 import { stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { LEGACY_FILENAME } from '../config/defaults.js';
-import { LegacyArchiveError, assertNonEmptyString, assertPlainObject } from './errors.js';
+import {
+  LegacyArchiveError,
+  assertBoolean,
+  assertNonEmptyString,
+  immutable,
+  listMarkdownFiles,
+  readFileWithDigest,
+  sha256,
+  splitLines,
+} from '../utils/index.js';
 
 const UPDATED_LINE = /^更新时间：(.+)$/;
 const COLUMN_LINE = /^栏目：(.+?)(?:　+主题：(.+))?$/;
