@@ -1,5 +1,5 @@
 /**
- * Parsing and hashing of legacy digest markdown documents.
+ * Parsing and inspection of legacy digest markdown documents.
  * Byte fidelity is preserved by inspecting raw buffers; parseLegacyDocument
  * only produces structured metadata for indexing.
  */
