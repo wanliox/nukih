@@ -88,7 +88,7 @@ export function parseLegacyDocument(text) {
     const sourceMatch = line.match(SOURCE_LINE);
     if (sourceMatch) {
       if (pendingHeadline) {
-        sources.push({ headline: pendingHeadline, url: sourceMatch[1].trim() });
+        sources.push(immutable({ headline: pendingHeadline, url: sourceMatch[1].trim() }));
         pendingHeadline = null;
       }
       continue;
