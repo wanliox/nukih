@@ -3,9 +3,8 @@
  * Byte fidelity is preserved by inspecting raw buffers; parseLegacyDocument
  * only produces structured metadata for indexing.
  */
-import { createHash } from 'node:crypto';
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+import { stat } from 'node:fs/promises';
+import { basename, resolve } from 'node:path';
 import { LEGACY_FILENAME } from '../config/defaults.js';
 import { LegacyArchiveError, assertNonEmptyString, assertPlainObject } from './errors.js';
 
