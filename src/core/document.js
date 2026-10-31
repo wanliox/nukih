@@ -148,7 +148,7 @@ export async function buildIndexEntries(directory) {
   const names = await collectLegacyFiles(directory);
   const entries = [];
   for (const name of names) {
-    entries.push(await inspectLegacyFile(join(directory, name)));
+    entries.push(await inspectLegacyFile(resolve(directory, name)));
   }
   return entries;
 }
