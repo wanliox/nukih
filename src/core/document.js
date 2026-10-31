@@ -114,7 +114,6 @@ export { sha256, splitLines } from '../utils/index.js';
 export async function inspectLegacyFile(filePath) {
   assertNonEmptyString(filePath, 'File path');
   const resolved = resolve(filePath);
-  const buffer = await readFile(resolved);
   const info = await stat(resolved);
   if (!info.isFile()) {
     throw new LegacyArchiveError(`Not a regular file: ${resolved}`, 'INVALID_FILE');
