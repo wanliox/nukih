@@ -127,9 +127,9 @@ export async function inspectLegacyFile(filePath) {
   }
   return immutable({
     file: basename(resolved),
-    bytes: buffer.length,
-    sha256: sha256(buffer),
-    crlf: buffer.includes(Buffer.from('\r\n')),
+    bytes,
+    sha256: digest,
+    crlf,
     updatedAt: parsed.updatedAt,
     column: parsed.column,
     topic: parsed.topic,
