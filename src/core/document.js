@@ -110,6 +110,7 @@ export function parseLegacyDocument(text) {
 
 export { sha256, splitLines } from '../utils/index.js';
 
+/** Inspect a single file and return immutable metadata plus its SHA-256 digest. */
 export async function inspectLegacyFile(filePath) {
   assertNonEmptyString(filePath, 'File path');
   const resolved = resolve(filePath);
