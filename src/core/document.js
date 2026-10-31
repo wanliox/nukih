@@ -135,7 +135,7 @@ export async function inspectLegacyFile(filePath) {
     topic: parsed.topic,
     title: parsed.title,
     sourceCount: parsed.sourceCount,
-  };
+  });
 }
 
 export async function collectLegacyFiles(directory, { strictNames = true } = {}) {
