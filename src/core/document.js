@@ -125,7 +125,7 @@ export async function inspectLegacyFile(filePath) {
   } catch (error) {
     throw new LegacyArchiveError(`${basename(resolved)}: ${error.message}`, 'INVALID_DOCUMENT', { cause: error });
   }
-  return {
+  return immutable({
     file: basename(resolved),
     bytes: buffer.length,
     sha256: sha256(buffer),
