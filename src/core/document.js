@@ -108,12 +108,7 @@ export function parseLegacyDocument(text) {
   });
 }
 
-export function sha256(bufferOrString) {
-  if (!Buffer.isBuffer(bufferOrString) && typeof bufferOrString !== 'string') {
-    throw new LegacyArchiveError('sha256 expects a Buffer or string', 'INVALID_ARGUMENT');
-  }
-  return createHash('sha256').update(bufferOrString).digest('hex');
-}
+export { sha256, splitLines } from '../utils/index.js';
 
 export async function inspectLegacyFile(filePath) {
   assertNonEmptyString(filePath, 'File path');
