@@ -118,6 +118,7 @@ export async function inspectLegacyFile(filePath) {
   if (!info.isFile()) {
     throw new LegacyArchiveError(`Not a regular file: ${resolved}`, 'INVALID_FILE');
   }
+  const { bytes, sha256: digest, crlf, buffer } = await readFileWithDigest(resolved);
   let parsed;
   try {
     parsed = parseLegacyDocument(buffer.toString('utf8'));
