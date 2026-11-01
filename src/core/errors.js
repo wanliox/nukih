@@ -1,6 +1,6 @@
 /**
- * Shared error types and argument guards for the archive core layer.
- * Core must not import from configuration, entrypoints, or interfaces.
+ * Backward-compatible re-export of the canonical error classes and guards.
+ * Error definitions now live in src/utils/ so config and core share one source.
  */
 
 export class LegacyArchiveError extends Error {
