@@ -150,5 +150,5 @@ export async function buildIndexEntries(directory) {
   for (const name of names) {
     entries.push(await inspectLegacyFile(resolve(directory, name)));
   }
-  return entries;
+  return immutable(entries);
 }
