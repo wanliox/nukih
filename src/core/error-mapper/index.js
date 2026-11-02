@@ -1,0 +1,62 @@
+/**
+ * Error-mapper stage: translates unknown exceptions and pipeline findings into
+ * typed, immutable error descriptors with stable codes and safe CLI messages.
+ */
+import {
+  ERROR_CODES,
+  LegacyArchiveError,
+  assertArray,
+  immutable,
+} from '../../utils/index.js';
+
+const NODE_ERROR_CODES = new Set([
+  'ENOENT',
+  'EACCES',
+  'EPERM',
+  'EISDIR',
+  'ENOTDIR',
+  'EEXIST',
+]);
+
+/** Map any thrown error to an immutable descriptor with a stable code. */
+export function mapError(error, context = 'legacy-archive') {
+  const message = error instanceof Error ? error.message : String(error);
+  let code = ERROR_CODES.LEGACY_ARCHIVE_ERROR;
+  let cause = error instanceof Error ? error.message : undefined;
+
+  if (error instanceof LegacyArchiveError) {
+    code = error.code || ERROR_CODES.LEGACY_ARCHIVE_ERROR;
+  } else if (typeof error?.code === 'string' && NODE_ERROR_CODES.has(error.code)) {
+    code = error.code;
+  }
+
+  return immutable({
+    ok: false,
+    code,
+    message,
+    context,
+    cliMessage: `${context}: ${message}`,
+    ...(cause !== undefined ? { cause } : {}),
+  });
+}
+
+/** Summarize a list of validation/processing findings into one typed descriptor. */
+export function mapFindings(findings, context = 'legacy-archive') {
+  assertArray(findings, 'findings');
+  if (findings.length === 0) return null;
+  const codes = [...new Set(findings.map((f) => f.code ?? ERROR_CODES.VALIDATION_FAILED))].sort();
+  return immutable({
+    ok: false,
+    code: codes[0],
+    codes,
+    message: `${findings.length} issue(s): ${findings.map((f) => f.message).join('; ')}`,
+    context,
+    cliMessage: `${context}: ${findings.map((f) => f.message).join('; ')}`,
+    findings: immutable(findings),
+  });
+}
+
+/** Convert a mapped error or finding descriptor into a CLI stderr line. */
+export function formatError(mapped) {
+  return mapped?.cliMessage ?? 'legacy-archive: Unknown failure';
+}
