@@ -14,3 +14,19 @@ import {
   issue,
   successResult,
 } from '../../utils/index.js';
+
+/** Merge copy integrity metadata with parsed document metadata. */
+export function buildEntry(descriptor) {
+  const { file, bytes, sha256, crlf, metadata } = descriptor;
+  return immutable({
+    file,
+    bytes,
+    sha256,
+    crlf,
+    updatedAt: metadata?.updatedAt ?? null,
+    column: metadata?.column ?? null,
+    topic: metadata?.topic ?? null,
+    title: metadata?.title ?? null,
+    sourceCount: metadata?.sourceCount ?? 0,
+  });
+}
