@@ -41,3 +41,30 @@ export function formatVerificationSummary(report) {
   }
   return `Legacy archive verification FAILED\n${JSON.stringify(report, null, 2)}`;
 }
+
+/** Build an immutable verification report with an explicit `issues` array. */
+export function buildVerificationReport(verification, { verifiedFiles, rootLeftovers = [] } = {}) {
+  assertNonEmptyString(verifiedFiles, 'Verified files path');
+  const issues = [
+    ...verification.missing.map((file) => issue(ERROR_CODES.VERIFICATION_FAILED, `Missing archived file: ${file}`, { file, kind: 'missing' })),
+    ...verification.unexpected.map((file) => issue(ERROR_CODES.VERIFICATION_FAILED, `Unexpected archived file: ${file}`, { file, kind: 'unexpected' })),
+    ...verification.mismatched.map((m) => issue(ERROR_CODES.VERIFICATION_FAILED, `Byte mismatch for ${m.file}`, { file: m.file, kind: 'mismatched' })),
+    ...verification.indexMismatch.map((file) => issue(ERROR_CODES.INVALID_INDEX, `Index row mismatch for ${file}`, { file, kind: 'indexMismatch' })),
+    ...verification.extraIndexRows.map((file) => issue(ERROR_CODES.INVALID_INDEX, `Extra index row: ${file}`, { file, kind: 'extraIndexRows' })),
+    ...rootLeftovers.map((file) => issue(ERROR_CODES.VERIFICATION_FAILED, `Legacy file left at root: ${file}`, { file, kind: 'rootLeftovers' })),
+  ];
+
+  return immutable({
+    ok: verification.ok && rootLeftovers.length === 0 && issues.length === 0,
+    expectedCount: verification.expectedCount,
+    actualCount: verification.actualCount,
+    missing: verification.missing,
+    unexpected: verification.unexpected,
+    mismatched: verification.mismatched,
+    indexMismatch: verification.indexMismatch,
+    extraIndexRows: verification.extraIndexRows,
+    verifiedFiles,
+    rootLeftovers,
+    issues,
+  });
+}
