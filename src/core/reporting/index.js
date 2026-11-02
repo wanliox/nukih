@@ -13,3 +13,17 @@ import {
   successResult,
 } from '../../utils/index.js';
 import { renderIndex, renderManifest } from '../archive.js';
+
+/** Render immutable index/manifest artifact texts for a set of entries. */
+export function buildReports(entries, { basePath = LEGACY_DIR } = {}) {
+  assertArray(entries, 'entries');
+  const indexText = renderIndex(entries, { basePath });
+  const manifestText = `${JSON.stringify(renderManifest(entries, { basePath }), null, 2)}\n`;
+  return successResult({
+    ok: true,
+    indexText,
+    manifestText,
+    entries: immutable(entries),
+    basePath,
+  });
+}
