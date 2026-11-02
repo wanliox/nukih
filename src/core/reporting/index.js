@@ -27,3 +27,17 @@ export function buildReports(entries, { basePath = LEGACY_DIR } = {}) {
     basePath,
   });
 }
+
+/** Format a deterministic CLI summary line for an inventory run. */
+export function formatInventorySummary({ moved = 0, bytes = 0, dryRun = false, target = LEGACY_DIR } = {}) {
+  const verb = dryRun ? 'Discovered' : 'Archived';
+  return `${verb} ${moved} legacy file(s) (${bytes} bytes) -> ${target}`;
+}
+
+/** Format CLI output for a verification result. */
+export function formatVerificationSummary(report) {
+  if (report?.ok) {
+    return `Legacy archive OK: ${report.expectedCount} files verified byte-for-byte.`;
+  }
+  return `Legacy archive verification FAILED\n${JSON.stringify(report, null, 2)}`;
+}
