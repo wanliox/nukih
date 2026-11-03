@@ -1,7 +1,13 @@
 /**
- * Canonical error types shared by configuration, core pipeline, and entrypoints.
- * Kept in utils so guard helpers and core modules can depend on them without
- * introducing circular imports through core/errors.js.
+ * Canonical error types and structured error codes shared by configuration,
+ * core pipeline, and entrypoints. Kept in utils so guard helpers and core
+ * modules can depend on them without circular imports through core/errors.js.
+ *
+ * Error contract:
+ * - Every validation failure carries a stable `code` from ERROR_CODES.
+ * - Structured failures may also carry `field` and `details` (serialized via
+ *   `toJSON()`), enabling callers to report machine-readable diagnostics.
+ * - Existing codes are preserved for backward compatibility.
  */
 
 export const ERROR_CODES = Object.freeze({
