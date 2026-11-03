@@ -107,3 +107,12 @@ export async function validateSources(directory, names) {
 
   return successResult({ ok: findings.length === 0, valid: findings.length === 0, findings, descriptors });
 }
+
+function parseSourceSafely(text, name, findings) {
+  try {
+    return parseLegacyDocument(text);
+  } catch (error) {
+    findings.push(issue(ERROR_CODES.INVALID_DOCUMENT, `${name}: ${error.message}`, { file: name }));
+    return null;
+  }
+}
