@@ -62,3 +62,48 @@ export function validateManifestData(data) {
  * Validate candidate source files before processing: confirm each is a regular
  * readable file, has intact bytes, and parses as a legacy digest document.
  */
+export async function validateSources(directory, names) {
+  assertNonEmptyString(directory, 'Source directory');
+  assertArray(names, 'File names');
+  const root = resolve(directory);
+  const findings = [];
+  const descriptors = [];
+
+  for (const name of names) {
+    assertNonEmptyString(name, 'File name');
+    if (name !== basename(name) || name === '.' || name === '..') {
+      findings.push(issue(ERROR_CODES.VALIDATION_FAILED, `Unsafe file name: ${name}`, { file: name }));
+      continue;
+    }
+    const path = join(root, name);
+    let info;
+    try {
+      info = await stat(path);
+    } catch (error) {
+      findings.push(issue(ERROR_CODES.INVALID_FILE, `Cannot read source file ${name}`, { file: name, cause: error.message }));
+      continue;
+    }
+    if (!info.isFile()) {
+      findings.push(issue(ERROR_CODES.INVALID_FILE, `Not a regular file: ${name}`, { file: name }));
+      continue;
+    }
+    let digestInfo;
+    try {
+      digestInfo = await readFileWithDigest(path);
+    } catch (error) {
+      findings.push(issue(ERROR_CODES.INVALID_FILE, `Cannot read source file ${name}`, { file: name, cause: error.message }));
+      continue;
+    }
+    const parsed = parseSourceSafely(digestInfo.buffer.toString('utf8'), name, findings);
+    descriptors.push(immutable({
+      file: name,
+      path,
+      bytes: digestInfo.bytes,
+      sha256: digestInfo.sha256,
+      crlf: digestInfo.crlf,
+      metadata: parsed,
+    }));
+  }
+
+  return successResult({ ok: findings.length === 0, valid: findings.length === 0, findings, descriptors });
+}
