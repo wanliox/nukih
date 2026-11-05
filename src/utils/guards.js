@@ -22,11 +22,8 @@ export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveErro
   return checkString(value, label, { ErrorType, ...options });
 }
 
-export function assertArray(value, label, ErrorType = LegacyArchiveError) {
-  if (!Array.isArray(value)) {
-    throw new ErrorType(`${label} must be an array`, 'INVALID_ARGUMENT');
-  }
-  return value;
+export function assertArray(value, label, ErrorType = LegacyArchiveError, options = {}) {
+  return checkCollection(value, label, { ErrorType, ...options });
 }
 
 export function assertPlainObject(value, label, ErrorType = LegacyArchiveError) {
