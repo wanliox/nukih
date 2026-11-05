@@ -84,6 +84,21 @@ export class LegacyArchiveError extends Error {
     super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = 'LegacyArchiveError';
     this.code = code;
+    if (options.field !== undefined) this.field = options.field;
+    if (options.details !== undefined) {
+      this.details = Object.freeze({ ...options.details });
+    }
+  }
+
+  /** Structured, JSON-serializable representation for API and CLI consumers. */
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      ...(this.field !== undefined ? { field: this.field } : {}),
+      ...(this.details !== undefined ? { details: this.details } : {}),
+    };
   }
 }
 
