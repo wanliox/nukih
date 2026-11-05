@@ -26,9 +26,18 @@ export function assertArray(value, label, ErrorType = LegacyArchiveError, option
   return checkCollection(value, label, { ErrorType, ...options });
 }
 
-export function assertPlainObject(value, label, ErrorType = LegacyArchiveError) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new ErrorType(`${label} must be an object`, 'INVALID_ARGUMENT');
+export function assertPlainObject(value, label, ErrorType = LegacyArchiveError, options = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, {
+      field: options.field,
+      details: { label },
+    });
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new ErrorType(`${label} must be an object`, ERROR_CODES.INVALID_TYPE, {
+      field: options.field,
+      details: { label, receivedType: Array.isArray(value) ? 'array' : typeof value },
+    });
   }
   return value;
 }
