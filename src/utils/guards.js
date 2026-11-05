@@ -50,7 +50,10 @@ export function assertBoolean(value, label, ErrorType = LegacyArchiveError, opti
     });
   }
   if (typeof value !== 'boolean') {
-    throw new ErrorType(`${label} must be a boolean`, 'INVALID_ARGUMENT');
+    throw new ErrorType(`${label} must be a boolean`, ERROR_CODES.INVALID_TYPE, {
+      field: options.field,
+      details: { label, receivedType: typeof value },
+    });
   }
   return value;
 }
