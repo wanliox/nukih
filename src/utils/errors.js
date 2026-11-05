@@ -35,6 +35,13 @@ export const ERROR_CODES = Object.freeze({
   REPORTING_FAILED: 'REPORTING_FAILED',
   VERIFICATION_FAILED: 'VERIFICATION_FAILED',
   LEGACY_ARCHIVE_ERROR: 'LEGACY_ARCHIVE_ERROR',
+  // Filesystem error codes surfaced by the mapper
+  ENOENT: 'ENOENT',
+  EACCES: 'EACCES',
+  EPERM: 'EPERM',
+  EISDIR: 'EISDIR',
+  ENOTDIR: 'ENOTDIR',
+  EEXIST: 'EEXIST',
 });
 
 export class LegacyArchiveError extends Error {
