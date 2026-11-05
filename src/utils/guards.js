@@ -1,7 +1,11 @@
 /**
  * Boundary guards used by every pipeline stage.
- * All guards throw a typed error with a stable code instead of relying on
- * implicit JavaScript coercion or ad-hoc checks in business modules.
+ * All guards throw a typed error with a stable code from ERROR_CODES instead of
+ * relying on implicit JavaScript coercion or ad-hoc checks in business modules.
+ *
+ * Legacy guard signatures (value, label, ErrorType) remain supported; the
+ * optional fourth argument accepts guard options such as `field`, `maxLength`,
+ * `allowEmpty`, `min`, and `max`.
  */
 import { LegacyArchiveError } from './errors.js';
 
