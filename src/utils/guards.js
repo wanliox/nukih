@@ -18,11 +18,8 @@ import {
   checkString,
 } from './limits.js';
 
-export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveError) {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new ErrorType(`${label} must be a non-empty string`, 'INVALID_ARGUMENT');
-  }
-  return value;
+export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveError, options = {}) {
+  return checkString(value, label, { ErrorType, ...options });
 }
 
 export function assertArray(value, label, ErrorType = LegacyArchiveError) {
