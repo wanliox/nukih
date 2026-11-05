@@ -7,7 +7,16 @@
  * optional fourth argument accepts guard options such as `field`, `maxLength`,
  * `allowEmpty`, `min`, and `max`.
  */
-import { LegacyArchiveError } from './errors.js';
+import { ERROR_CODES, LegacyArchiveError } from './errors.js';
+import {
+  checkCollection,
+  checkHttpUrl,
+  checkIdentifier,
+  checkInteger,
+  checkSafePath,
+  checkSha256,
+  checkString,
+} from './limits.js';
 
 export function assertNonEmptyString(value, label, ErrorType = LegacyArchiveError) {
   if (typeof value !== 'string' || value.trim() === '') {
