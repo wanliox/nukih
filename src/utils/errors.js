@@ -44,6 +44,41 @@ export const ERROR_CODES = Object.freeze({
   EEXIST: 'EEXIST',
 });
 
+export const ERROR_DESCRIPTIONS = Object.freeze({
+  [ERROR_CODES.MISSING_FIELD]: 'A required field is absent or null',
+  [ERROR_CODES.INVALID_TYPE]: 'A value has the wrong JavaScript type',
+  [ERROR_CODES.EMPTY_COLLECTION]: 'A collection must contain at least one item',
+  [ERROR_CODES.COLLECTION_TOO_LARGE]: 'A collection exceeds the configured maximum size',
+  [ERROR_CODES.OUT_OF_RANGE]: 'A numeric or length value is outside its allowed range',
+  [ERROR_CODES.UNSAFE_PATH]: 'A path contains unsafe characters or traversal segments',
+  [ERROR_CODES.UNSAFE_IDENTIFIER]: 'An identifier contains disallowed characters',
+  [ERROR_CODES.INVALID_URL]: 'A source URL is not a valid http(s) URL',
+  [ERROR_CODES.INVALID_DIGEST]: 'A value is not a lowercase 64-character SHA-256 hex digest',
+  [ERROR_CODES.INVALID_ARGUMENT]: 'An argument failed a legacy boundary check',
+  [ERROR_CODES.INVALID_CONFIG]: 'The resolved configuration is invalid',
+  [ERROR_CODES.CONFIG_PATH_ESCAPE]: 'A configured path escapes the workspace root',
+  [ERROR_CODES.INVALID_DOCUMENT]: 'A legacy digest document is malformed',
+  [ERROR_CODES.INVALID_FILE]: 'A referenced file is missing, unreadable, or too large',
+  [ERROR_CODES.INVALID_MANIFEST]: 'The manifest is malformed or inconsistent',
+  [ERROR_CODES.INVALID_INDEX]: 'The index is malformed or inconsistent',
+  [ERROR_CODES.COPY_MISMATCH]: 'A copied file did not match its source byte-for-byte',
+  [ERROR_CODES.VALIDATION_FAILED]: 'One or more validation findings were reported',
+  [ERROR_CODES.PROCESSING_FAILED]: 'An archive processing stage failed',
+  [ERROR_CODES.REPORTING_FAILED]: 'A reporting stage failed',
+  [ERROR_CODES.VERIFICATION_FAILED]: 'Archive verification found discrepancies',
+  [ERROR_CODES.LEGACY_ARCHIVE_ERROR]: 'An unspecified legacy archive error occurred',
+});
+
+/** Look up the human-readable description of a structured error code. */
+export function describeErrorCode(code) {
+  return ERROR_DESCRIPTIONS[code] ?? ERROR_DESCRIPTIONS[ERROR_CODES.LEGACY_ARCHIVE_ERROR];
+}
+
+/** True when the code is part of the published error contract. */
+export function isKnownErrorCode(code) {
+  return typeof code === 'string' && Object.hasOwn(ERROR_DESCRIPTIONS, code);
+}
+
 export class LegacyArchiveError extends Error {
   constructor(message, code = ERROR_CODES.LEGACY_ARCHIVE_ERROR, options = {}) {
     super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
