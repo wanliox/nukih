@@ -108,3 +108,17 @@ export class ConfigError extends LegacyArchiveError {
     this.name = 'ConfigError';
   }
 }
+
+/** Typed error for public API boundary validation failures. */
+export class ValidationError extends LegacyArchiveError {
+  constructor(message, code = ERROR_CODES.INVALID_ARGUMENT, options = {}) {
+    super(message, code, options);
+    this.name = 'ValidationError';
+  }
+}
+
+/** True for any error that follows the structured error contract. */
+export function isStructuredError(error) {
+  return error instanceof LegacyArchiveError
+    || (error instanceof Error && isKnownErrorCode(error.code));
+}
