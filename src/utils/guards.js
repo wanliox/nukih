@@ -42,7 +42,13 @@ export function assertPlainObject(value, label, ErrorType = LegacyArchiveError, 
   return value;
 }
 
-export function assertBoolean(value, label, ErrorType = LegacyArchiveError) {
+export function assertBoolean(value, label, ErrorType = LegacyArchiveError, options = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, {
+      field: options.field,
+      details: { label },
+    });
+  }
   if (typeof value !== 'boolean') {
     throw new ErrorType(`${label} must be a boolean`, 'INVALID_ARGUMENT');
   }
