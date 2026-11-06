@@ -57,3 +57,37 @@ export function assertBoolean(value, label, ErrorType = LegacyArchiveError, opti
   }
   return value;
 }
+
+/** Assert a required property exists on an object, returning its value. */
+export function assertRequiredField(object, key, label = key, ErrorType = LegacyArchiveError) {
+  assertPlainObject(object, label, ErrorType);
+  if (!Object.hasOwn(object, key) || object[key] === undefined || object[key] === null) {
+    throw new ErrorType(`Missing required field: ${key}`, ERROR_CODES.MISSING_FIELD, { field: key });
+  }
+  return object[key];
+}
+
+/** Assert an integer within an inclusive range. */
+export function assertInteger(value, label, options = {}) {
+  return checkInteger(value, label, options);
+}
+
+/** Assert a path is syntactically safe (no traversal, null bytes, control chars). */
+export function assertSafePath(value, label, options = {}) {
+  return checkSafePath(value, label, options);
+}
+
+/** Assert a filename or identifier is safe for filesystem use. */
+export function assertSafeIdentifier(value, label, options = {}) {
+  return checkIdentifier(value, label, options);
+}
+
+/** Assert a value is a lowercase SHA-256 hex digest. */
+export function assertSha256(value, label, options = {}) {
+  return checkSha256(value, label, options);
+}
+
+/** Assert a value is a safe http(s) URL. */
+export function assertHttpUrl(value, label, options = {}) {
+  return checkHttpUrl(value, label, options);
+}
