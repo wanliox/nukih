@@ -1,0 +1,37 @@
+/**
+ * Published input boundaries for all public APIs. Kept in one place so guards,
+ * validators, and documentation agree on the exact numeric limits.
+ */
+import { ERROR_CODES, LegacyArchiveError } from './errors.js';
+
+export const LIMITS = Object.freeze({
+  /** Maximum characters allowed in a single string argument. */
+  MAX_STRING_LENGTH: 4096,
+  /** Maximum characters in a parsed document title. */
+  MAX_TITLE_LENGTH: 512,
+  /** Maximum characters in a document summary or body. */
+  MAX_TEXT_SECTION_LENGTH: 512_000,
+  /** Maximum number of source references in one document. */
+  MAX_SOURCES: 2000,
+  /** Maximum number of entries in any collection argument. */
+  MAX_COLLECTION_SIZE: 5000,
+  /** Maximum number of bytes in a single file inspected by the API. */
+  MAX_FILE_BYTES: 8 * 1024 * 1024,
+  /** Maximum length of a path argument in characters. */
+  MAX_PATH_LENGTH: 2048,
+  /** Maximum length of a file/directory identifier in characters. */
+  MAX_IDENTIFIER_LENGTH: 255,
+  /** Minimum and maximum integer option values. */
+  MIN_LIMIT: 0,
+  MAX_LIMIT: 100_000,
+});
+
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const PATH_TRAVERSAL = /(^|[\\/])\.\.([\\/]|$)/;
+const NULL_BYTE = '\u0000';
+
+/**
+ * Validate a string field's type, non-emptiness, length, and control characters.
+ * Returns the original string unchanged.
+ */
