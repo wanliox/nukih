@@ -124,3 +124,49 @@ export function checkInteger(value, label, {
   }
   return value;
 }
+
+/**
+ * Reject unsafe path inputs: null bytes, control characters, traversal
+ * segments, and over-long paths. Callers needing root containment should
+ * additionally use resolveWithinRoot.
+ */
+export function checkSafePath(value, label, {
+  allowAbsolute = true,
+  ErrorType = LegacyArchiveError,
+  field,
+} = {}) {
+  checkString(value, label, { maxLength: LIMITS.MAX_PATH_LENGTH, ErrorType, field });
+  if (value.includes(NULL_BYTE)) {
+    throw new ErrorType(`${label} contains a null byte`, ERROR_CODES.UNSAFE_PATH, { field, details: { label } });
+  }
+  if (CONTROL_CHARS.test(value)) {
+    throw new ErrorType(`${label} contains control characters`, ERROR_CODES.UNSAFE_PATH, { field, details: { label } });
+  }
+  if (PATH_TRAVERSAL.test(value) || value === '..' || value === '.') {
+    throw new ErrorType(`${label} contains a traversal segment`, ERROR_CODES.UNSAFE_PATH, { field, details: { label } });
+  }
+  if (!allowAbsolute && (/^[\\/]/.test(value) || /^[A-Za-z]:[\\/]/.test(value))) {
+    throw new ErrorType(`${label} must be a relative path`, ERROR_CODES.UNSAFE_PATH, { field, details: { label } });
+  }
+  return value;
+}
+
+/** Reject identifiers that could be used for path injection or unsafe naming. */
+export function checkIdentifier(value, label, {
+  pattern = IDENTIFIER_PATTERN,
+  ErrorType = LegacyArchiveError,
+  field,
+} = {}) {
+  checkString(value, label, {
+    maxLength: LIMITS.MAX_IDENTIFIER_LENGTH,
+    ErrorType,
+    field,
+  });
+  if (!(pattern instanceof RegExp) || !pattern.test(value)) {
+    throw new ErrorType(`${label} is not a safe identifier`, ERROR_CODES.UNSAFE_IDENTIFIER, {
+      field,
+      details: { label, value },
+    });
+  }
+  return value;
+}
