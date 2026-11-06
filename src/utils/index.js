@@ -1,7 +1,7 @@
 /**
  * Public surface of shared utility helpers.
- * Business modules should import common guards, text, hash, fs, and result
- * helpers from here rather than duplicating them per component.
+ * Business modules should import common guards, text, hash, fs, limits, and
+ * result helpers from here rather than duplicating them per component.
  */
 export { ERROR_CODES, LegacyArchiveError, ConfigError } from './errors.js';
 export { assertNonEmptyString, assertArray, assertPlainObject, assertBoolean } from './guards.js';
