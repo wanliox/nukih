@@ -72,3 +72,55 @@ export function checkString(value, label, {
 }
 
 /** Validate that a value is an array within the configured size boundaries. */
+export function checkCollection(value, label, {
+  minLength = 0,
+  maxLength = LIMITS.MAX_COLLECTION_SIZE,
+  allowEmpty = minLength === 0,
+  ErrorType = LegacyArchiveError,
+  field,
+} = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, { field, details: { label } });
+  }
+  if (!Array.isArray(value)) {
+    throw new ErrorType(`${label} must be an array`, ERROR_CODES.INVALID_TYPE, {
+      field,
+      details: { label, receivedType: typeof value },
+    });
+  }
+  if (!allowEmpty && value.length < Math.max(1, minLength)) {
+    throw new ErrorType(`${label} must not be empty`, ERROR_CODES.EMPTY_COLLECTION, { field, details: { label } });
+  }
+  if (value.length < minLength || value.length > maxLength) {
+    throw new ErrorType(`${label} length ${value.length} is outside [${minLength}, ${maxLength}]`, ERROR_CODES.OUT_OF_RANGE, {
+      field,
+      details: { label, minLength, maxLength, actualLength: value.length },
+    });
+  }
+  return value;
+}
+
+/** Validate an integer option within an inclusive range. */
+export function checkInteger(value, label, {
+  min = LIMITS.MIN_LIMIT,
+  max = LIMITS.MAX_LIMIT,
+  ErrorType = LegacyArchiveError,
+  field,
+} = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, { field, details: { label } });
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw new ErrorType(`${label} must be an integer`, ERROR_CODES.INVALID_TYPE, {
+      field,
+      details: { label, receivedType: typeof value },
+    });
+  }
+  if (value < min || value > max) {
+    throw new ErrorType(`${label} must be between ${min} and ${max}`, ERROR_CODES.OUT_OF_RANGE, {
+      field,
+      details: { label, min, max, value },
+    });
+  }
+  return value;
+}
