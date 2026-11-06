@@ -35,3 +35,40 @@ const NULL_BYTE = '\u0000';
  * Validate a string field's type, non-emptiness, length, and control characters.
  * Returns the original string unchanged.
  */
+export function checkString(value, label, {
+  maxLength = LIMITS.MAX_STRING_LENGTH,
+  allowControlCharacters = false,
+  ErrorType = LegacyArchiveError,
+  field,
+} = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, { field, details: { label } });
+  }
+  if (typeof value !== 'string') {
+    throw new ErrorType(`${label} must be a string`, ERROR_CODES.INVALID_TYPE, {
+      field,
+      details: { label, receivedType: typeof value },
+    });
+  }
+  if (value.trim() === '') {
+    throw new ErrorType(`${label} must not be empty`, ERROR_CODES.MISSING_FIELD, { field, details: { label } });
+  }
+  if (!Number.isInteger(maxLength) || maxLength < 1) {
+    throw new ErrorType('maxLength must be a positive integer', ERROR_CODES.OUT_OF_RANGE, { field: 'maxLength' });
+  }
+  if (value.length > maxLength) {
+    throw new ErrorType(`${label} exceeds maximum length of ${maxLength}`, ERROR_CODES.OUT_OF_RANGE, {
+      field,
+      details: { label, maxLength, actualLength: value.length },
+    });
+  }
+  if (!allowControlCharacters && CONTROL_CHARS.test(value)) {
+    throw new ErrorType(`${label} contains disallowed control characters`, ERROR_CODES.UNSAFE_IDENTIFIER, {
+      field,
+      details: { label },
+    });
+  }
+  return value;
+}
+
+/** Validate that a value is an array within the configured size boundaries. */
