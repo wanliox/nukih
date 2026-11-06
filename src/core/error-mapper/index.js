@@ -8,6 +8,7 @@ import {
   assertPlainObject,
   describeErrorCode,
   immutable,
+  isKnownErrorCode,
 } from '../../utils/index.js';
 
 const NODE_ERROR_CODES = new Set([
