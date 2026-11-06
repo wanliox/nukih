@@ -170,3 +170,38 @@ export function checkIdentifier(value, label, {
   }
   return value;
 }
+
+/** Validate a lowercase 64-character SHA-256 hex digest. */
+export function checkSha256(value, label, { ErrorType = LegacyArchiveError, field } = {}) {
+  if (value === undefined || value === null) {
+    throw new ErrorType(`${label} is required`, ERROR_CODES.MISSING_FIELD, { field, details: { label } });
+  }
+  if (typeof value !== 'string') {
+    throw new ErrorType(`${label} must be a string`, ERROR_CODES.INVALID_TYPE, { field, details: { label } });
+  }
+  if (!/^[0-9a-f]{64}$/.test(value)) {
+    throw new ErrorType(`${label} must be a lowercase 64-character SHA-256 digest`, ERROR_CODES.INVALID_DIGEST, {
+      field,
+      details: { label },
+    });
+  }
+  return value;
+}
+
+/** Validate a source URL (http/https only, no credentials or whitespace). */
+export function checkHttpUrl(value, label, { ErrorType = LegacyArchiveError, field } = {}) {
+  checkString(value, label, { maxLength: 2048, ErrorType, field });
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new ErrorType(`${label} must be a valid http(s) URL`, ERROR_CODES.INVALID_URL, { field, details: { label } });
+  }
+  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password) {
+    throw new ErrorType(`${label} must be an http(s) URL without credentials`, ERROR_CODES.INVALID_URL, {
+      field,
+      details: { label, protocol: parsed.protocol },
+    });
+  }
+  return value;
+}
