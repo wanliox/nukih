@@ -5,7 +5,8 @@
 import {
   ERROR_CODES,
   LegacyArchiveError,
-  assertArray,
+  assertPlainObject,
+  describeErrorCode,
   immutable,
 } from '../../utils/index.js';
 
