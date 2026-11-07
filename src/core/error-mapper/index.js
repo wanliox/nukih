@@ -26,6 +26,8 @@ export function mapError(error, context = 'legacy-archive') {
   const message = error instanceof Error ? error.message : String(error);
   let code = ERROR_CODES.LEGACY_ARCHIVE_ERROR;
   let cause = error instanceof Error ? error.message : undefined;
+  let field;
+  let details;
 
   if (error instanceof LegacyArchiveError) {
     code = error.code || ERROR_CODES.LEGACY_ARCHIVE_ERROR;
