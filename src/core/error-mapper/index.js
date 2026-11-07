@@ -50,6 +50,14 @@ export function mapError(error, context = 'legacy-archive') {
   });
 }
 
+function assertNonEmptyContext(context) {
+  if (typeof context !== 'string' || context.trim() === '') {
+    throw new LegacyArchiveError('Error context must be a non-empty string', ERROR_CODES.INVALID_ARGUMENT, {
+      field: 'context',
+    });
+  }
+}
+
 /** Summarize a list of validation/processing findings into one typed descriptor. */
 export function mapFindings(findings, context = 'legacy-archive') {
   assertArray(findings, 'findings');
