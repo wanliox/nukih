@@ -44,6 +44,8 @@ export function mapError(error, context = 'legacy-archive') {
     message,
     context,
     cliMessage: `${context}: ${message}`,
+    ...(field !== undefined ? { field } : {}),
+    ...(details !== undefined ? { details } : {}),
     ...(cause !== undefined ? { cause } : {}),
   });
 }
