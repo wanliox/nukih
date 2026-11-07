@@ -82,5 +82,7 @@ export function mapFindings(findings, context = 'legacy-archive') {
 
 /** Convert a mapped error or finding descriptor into a CLI stderr line. */
 export function formatError(mapped) {
-  return mapped?.cliMessage ?? 'legacy-archive: Unknown failure';
+  if (mapped === undefined || mapped === null) return 'legacy-archive: Unknown failure';
+  assertPlainObject(mapped, 'Mapped error');
+  return mapped.cliMessage ?? 'legacy-archive: Unknown failure';
 }
