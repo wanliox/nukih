@@ -30,7 +30,9 @@ export function mapError(error, context = 'legacy-archive') {
   let details;
 
   if (error instanceof LegacyArchiveError) {
-    code = error.code || ERROR_CODES.LEGACY_ARCHIVE_ERROR;
+    code = isKnownErrorCode(error.code) ? error.code : ERROR_CODES.LEGACY_ARCHIVE_ERROR;
+    field = error.field;
+    details = error.details;
   } else if (typeof error?.code === 'string' && NODE_ERROR_CODES.has(error.code)) {
     code = error.code;
   }
