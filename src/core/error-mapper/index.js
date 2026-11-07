@@ -40,6 +40,7 @@ export function mapError(error, context = 'legacy-archive') {
   return immutable({
     ok: false,
     code,
+    description: describeErrorCode(code),
     message,
     context,
     cliMessage: `${context}: ${message}`,
