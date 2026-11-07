@@ -71,6 +71,7 @@ export function mapFindings(findings, context = 'legacy-archive') {
   return immutable({
     ok: false,
     code: codes[0],
+    description: describeErrorCode(codes[0]),
     codes,
     message: `${findings.length} issue(s): ${findings.map((f) => f.message).join('; ')}`,
     context,
