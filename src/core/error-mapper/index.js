@@ -22,6 +22,7 @@ const NODE_ERROR_CODES = new Set([
 
 /** Map any thrown error to an immutable descriptor with a stable code. */
 export function mapError(error, context = 'legacy-archive') {
+  assertNonEmptyContext(context);
   const message = error instanceof Error ? error.message : String(error);
   let code = ERROR_CODES.LEGACY_ARCHIVE_ERROR;
   let cause = error instanceof Error ? error.message : undefined;
