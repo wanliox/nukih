@@ -60,7 +60,10 @@ function assertNonEmptyContext(context) {
 
 /** Summarize a list of validation/processing findings into one typed descriptor. */
 export function mapFindings(findings, context = 'legacy-archive') {
-  assertArray(findings, 'findings');
+  assertNonEmptyContext(context);
+  if (!Array.isArray(findings)) {
+    throw new LegacyArchiveError('findings must be an array', ERROR_CODES.INVALID_TYPE, { field: 'findings' });
+  }
   if (findings.length === 0) return null;
   const codes = [...new Set(findings.map((f) => f.code ?? ERROR_CODES.VALIDATION_FAILED))].sort();
   return immutable({
