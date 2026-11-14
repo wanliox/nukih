@@ -1,5 +1,5 @@
 /**
- * Static layout constants for the digest archive.
+ * Static layout and resilience defaults for the digest archive.
  * Configuration lives in its own layer so CLI and core modules share one
  * source of truth for paths, naming rules, and default values.
  */
