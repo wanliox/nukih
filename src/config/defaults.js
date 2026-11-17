@@ -11,6 +11,7 @@ export const LAYOUT = Object.freeze({
   core: 'src/core',
   config: 'src/config',
   entrypoints: 'src/entrypoints',
+  services: 'src/services',
   interfaces: 'src/interfaces',
   legacyShims: 'src/legacy-shims',
   docs: 'docs',
