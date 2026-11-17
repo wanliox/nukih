@@ -30,6 +30,36 @@ export const LEGACY_FILENAME = /^[a-z]{5}-\d{5}\.md$/;
 /** Default repository root derived from src/config/ location. */
 export const DEFAULT_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
+/**
+ * Default resilience policy. All values are validated by loadConfig; invalid
+ * settings fail fast with a ConfigError instead of falling back silently.
+ */
+export const RESILIENCE_DEFAULTS = Object.freeze({
+  /** Number of retries after the first failed attempt (0 disables retries). */
+  retries: 2,
+  /** Base delay in milliseconds between retries. */
+  retryDelayMs: 25,
+  /** Per-operation timeout in milliseconds (0 disables the timeout). */
+  timeoutMs: 15_000,
+  /** Remove partially copied destination files when an archive step fails. */
+  cleanupOnFailure: true,
+  /** Write index/manifest via a temporary file and atomic rename. */
+  atomicWrites: true,
+  /** Stop processing remaining files after the first failure. */
+  failFast: false,
+  /** Maximum characters in any sanitized log message. */
+  maxLogMessageLength: 512,
+});
+
+/** Inclusive bounds for numeric resilience settings. */
+export const RESILIENCE_LIMITS = Object.freeze({
+  MAX_RETRIES: 5,
+  MAX_RETRY_DELAY_MS: 5_000,
+  MAX_TIMEOUT_MS: 120_000,
+  MIN_LOG_MESSAGE_LENGTH: 32,
+  MAX_LOG_MESSAGE_LENGTH: 4_096,
+});
+
 export const CLI_OPTIONS = Object.freeze({
   '--root': { key: 'root', kind: 'path' },
   '--source': { key: 'source', kind: 'path' },
