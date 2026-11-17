@@ -64,4 +64,9 @@ export const CLI_OPTIONS = Object.freeze({
   '--root': { key: 'root', kind: 'path' },
   '--source': { key: 'source', kind: 'path' },
   '--dry-run': { key: 'dryRun', kind: 'boolean' },
+  '--retries': { key: 'retries', kind: 'integer' },
+  '--retry-delay': { key: 'retryDelayMs', kind: 'integer' },
+  '--timeout': { key: 'timeoutMs', kind: 'integer' },
+  '--keep-partial': { key: 'cleanupOnFailure', kind: 'boolean', invert: true },
+  '--fail-fast': { key: 'failFast', kind: 'boolean' },
 });
