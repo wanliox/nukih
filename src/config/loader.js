@@ -9,6 +9,7 @@ import {
   ConfigError,
   ERROR_CODES,
   assertBoolean,
+  assertInteger,
   assertNonEmptyString,
   assertPlainObject,
 } from '../utils/index.js';
