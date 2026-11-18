@@ -12,6 +12,7 @@ import {
   assertInteger,
   assertNonEmptyString,
   assertPlainObject,
+  assertSafePath,
 } from '../utils/index.js';
 import { CLI_OPTIONS, DEFAULT_ROOT, INDEX_FILE, LAYOUT, MANIFEST_FILE } from './defaults.js';
 
