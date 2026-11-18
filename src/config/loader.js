@@ -24,9 +24,9 @@ import {
   RESILIENCE_LIMITS,
 } from './defaults.js';
 
-function ensureBoolean(value, label) {
-  if (value === undefined) return false;
-  return assertBoolean(value, label, ConfigError);
+function ensureBoolean(value, label, defaultValue) {
+  if (value === undefined) return defaultValue;
+  return assertBoolean(value, label, ConfigError, { field: label });
 }
 
 function ensureString(value, label) {
