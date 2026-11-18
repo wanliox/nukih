@@ -66,7 +66,9 @@ export function resolveWithinRoot(root, candidate, label) {
  */
 export function resolvePath(root, candidate, label) {
   const text = ensureString(candidate, label);
-  return text === undefined ? root : resolve(root, text);
+  if (text === undefined) return root;
+  assertSafePath(text, label, { ErrorType: ConfigError, field: label });
+  return resolve(root, text);
 }
 
 /**
