@@ -1,7 +1,8 @@
 /**
  * Centralized configuration loading and CLI argument parsing.
- * Boundary validation happens here so core and entrypoint modules can trust
- * the shape of resolved paths and flags.
+ * Boundary validation happens here so core and service modules can trust
+ * the shape of resolved paths, flags, and resilience settings. Missing or
+ * invalid settings fail fast with a typed ConfigError carrying a stable code.
  */
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
