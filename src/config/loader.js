@@ -7,6 +7,7 @@
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
   ConfigError,
+  ERROR_CODES,
   assertBoolean,
   assertNonEmptyString,
   assertPlainObject,
