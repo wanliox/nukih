@@ -14,7 +14,15 @@ import {
   assertPlainObject,
   assertSafePath,
 } from '../utils/index.js';
-import { CLI_OPTIONS, DEFAULT_ROOT, INDEX_FILE, LAYOUT, MANIFEST_FILE } from './defaults.js';
+import {
+  CLI_OPTIONS,
+  DEFAULT_ROOT,
+  INDEX_FILE,
+  LAYOUT,
+  MANIFEST_FILE,
+  RESILIENCE_DEFAULTS,
+  RESILIENCE_LIMITS,
+} from './defaults.js';
 
 function ensureBoolean(value, label) {
   if (value === undefined) return false;
