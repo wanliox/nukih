@@ -31,7 +31,18 @@ function ensureBoolean(value, label, defaultValue) {
 
 function ensureString(value, label) {
   if (value === undefined) return undefined;
-  return assertNonEmptyString(value, label, ConfigError);
+  return assertNonEmptyString(value, label, ConfigError, { field: label });
+}
+
+function ensureInteger(value, label, min, max, defaultValue) {
+  if (value === undefined) return defaultValue;
+  const parsed = assertInteger(value, label, {
+    min,
+    max,
+    ErrorType: ConfigError,
+    field: label,
+  });
+  return parsed;
 }
 
 /**
