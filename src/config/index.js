@@ -9,6 +9,8 @@ export {
   MANIFEST_FILE,
   LEGACY_FILENAME,
   DEFAULT_ROOT,
+  RESILIENCE_DEFAULTS,
+  RESILIENCE_LIMITS,
   CLI_OPTIONS,
 } from './defaults.js';
 export { parseCliArgs, loadConfig, resolvePath, resolveWithinRoot, configPath } from './loader.js';
