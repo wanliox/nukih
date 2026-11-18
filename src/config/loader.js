@@ -76,7 +76,6 @@ export function resolvePath(root, candidate, label) {
  * Supports both `--flag value` and `--flag=value` forms.
  */
 export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS } = {}) {
-  assertPlainObject(argv === null ? {} : argv, 'argv', ConfigError);
   if (!Array.isArray(argv)) {
     throw new ConfigError('argv must be an array', 'INVALID_ARGUMENT');
   }
