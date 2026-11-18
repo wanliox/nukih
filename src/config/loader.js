@@ -53,7 +53,9 @@ export function resolveWithinRoot(root, candidate, label) {
   const resolved = text === undefined ? root : resolve(root, text);
   const rel = relative(root, resolved);
   if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
-    throw new ConfigError(`${label} must stay inside the root directory`, 'CONFIG_PATH_ESCAPE');
+    throw new ConfigError(`${label} must stay inside the root directory`, ERROR_CODES.CONFIG_PATH_ESCAPE, {
+      field: label,
+    });
   }
   return resolved;
 }
