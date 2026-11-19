@@ -90,7 +90,7 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
     const inlineValue = eq === -1 ? undefined : token.slice(eq + 1);
     const spec = options[flag];
     if (!spec) {
-      throw new ConfigError(`Unknown option: ${flag}`, 'INVALID_ARGUMENT');
+      throw new ConfigError(`Unknown option: ${flag}`, ERROR_CODES.INVALID_ARGUMENT, { field: 'argv' });
     }
 
     if (spec.kind === 'boolean') {
