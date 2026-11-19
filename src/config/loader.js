@@ -79,8 +79,8 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
   if (!Array.isArray(argv)) {
     throw new ConfigError('argv must be an array', ERROR_CODES.INVALID_TYPE, { field: 'argv' });
   }
-  assertPlainObject(defaults, 'defaults', ConfigError);
-  assertPlainObject(options, 'options', ConfigError);
+  assertPlainObject(defaults, 'defaults', ConfigError, { field: 'defaults' });
+  assertPlainObject(options, 'options', ConfigError, { field: 'options' });
 
   const result = { ...defaults };
   for (let i = 0; i < argv.length; i += 1) {
