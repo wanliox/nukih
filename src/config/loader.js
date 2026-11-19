@@ -77,7 +77,7 @@ export function resolvePath(root, candidate, label) {
  */
 export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS } = {}) {
   if (!Array.isArray(argv)) {
-    throw new ConfigError('argv must be an array', 'INVALID_ARGUMENT');
+    throw new ConfigError('argv must be an array', ERROR_CODES.INVALID_TYPE, { field: 'argv' });
   }
   assertPlainObject(defaults, 'defaults', ConfigError);
   assertPlainObject(options, 'options', ConfigError);
