@@ -97,7 +97,7 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
       if (inlineValue !== undefined) {
         throw new ConfigError(`Option ${flag} does not take a value`, ERROR_CODES.INVALID_ARGUMENT, { field: flag });
       }
-      result[spec.key] = true;
+      result[spec.key] = spec.invert ? false : true;
       continue;
     }
 
