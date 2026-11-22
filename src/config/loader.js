@@ -110,7 +110,18 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
       i += 1;
     }
     if (value.trim() === '') {
-      throw new ConfigError(`Missing value for ${flag}`, 'INVALID_ARGUMENT');
+      throw new ConfigError(`Missing value for ${flag}`, ERROR_CODES.MISSING_FIELD, { field: flag });
+    }
+
+    if (spec.kind === 'integer') {
+      if (!/^[+-]?\d+$/.test(value)) {
+        throw new ConfigError(`Option ${flag} requires an integer`, ERROR_CODES.INVALID_TYPE, { field: flag });
+      }
+      result[spec.key] = Number(value);
+      continue;
+    }
+    if (spec.kind !== 'path' && spec.kind !== 'string') {
+      throw new ConfigError(`Unsupported option kind for ${flag}`, ERROR_CODES.INVALID_CONFIG, { field: flag });
     }
     result[spec.key] = spec.kind === 'path' ? resolve(value) : value;
   }
