@@ -130,7 +130,8 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
 
 /**
  * Build a fully validated configuration from raw CLI or programmatic options.
- * Calling loadConfig on an already-loaded config is idempotent.
+ * Calling loadConfig on an already-loaded config is idempotent. Every setting
+ * is explicitly validated; there is no silent coercion of invalid values.
  */
 export function loadConfig(options = {}) {
   assertPlainObject(options, 'Configuration', ConfigError);
