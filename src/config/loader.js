@@ -134,7 +134,7 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
  * is explicitly validated; there is no silent coercion of invalid values.
  */
 export function loadConfig(options = {}) {
-  assertPlainObject(options, 'Configuration', ConfigError);
+  assertPlainObject(options, 'Configuration', ConfigError, { field: 'options' });
 
   const root = resolve(resolvePath(DEFAULT_ROOT, options.root, 'root'));
   const source = resolvePath(root, options.source ?? root, 'source');
