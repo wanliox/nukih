@@ -184,5 +184,7 @@ export function loadConfig(options = {}) {
 
 /** Convenience helper for entrypoints that need a target file path. */
 export function configPath(config, relativeFile) {
+  assertPlainObject(config, 'Configuration', ConfigError, { field: 'config' });
+  assertSafePath(relativeFile, 'relativeFile', { ErrorType: ConfigError, field: 'relativeFile' });
   return join(config.root, relativeFile);
 }
