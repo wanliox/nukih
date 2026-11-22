@@ -141,8 +141,25 @@ export function loadConfig(options = {}) {
   const legacyDir = resolveWithinRoot(root, options.legacyDir ?? LAYOUT.legacyDir, 'legacyDir');
   const indexPath = resolveWithinRoot(root, options.indexPath ?? INDEX_FILE, 'indexPath');
   const manifestPath = resolveWithinRoot(root, options.manifestPath ?? MANIFEST_FILE, 'manifestPath');
-  const strictNames = options.strictNames === undefined ? true : ensureBoolean(options.strictNames, 'strictNames');
-  const dryRun = ensureBoolean(options.dryRun, 'dryRun');
+  const strictNames = ensureBoolean(options.strictNames, 'strictNames', true);
+  const dryRun = ensureBoolean(options.dryRun, 'dryRun', false);
+
+  const retries = ensureInteger(
+    options.retries, 'retries', 0, RESILIENCE_LIMITS.MAX_RETRIES, RESILIENCE_DEFAULTS.retries,
+  );
+  const retryDelayMs = ensureInteger(
+    options.retryDelayMs, 'retryDelayMs', 0, RESILIENCE_LIMITS.MAX_RETRY_DELAY_MS, RESILIENCE_DEFAULTS.retryDelayMs,
+  );
+  const timeoutMs = ensureInteger(
+    options.timeoutMs, 'timeoutMs', 0, RESILIENCE_LIMITS.MAX_TIMEOUT_MS, RESILIENCE_DEFAULTS.timeoutMs,
+  );
+  const maxLogMessageLength = ensureInteger(
+    options.maxLogMessageLength,
+    'maxLogMessageLength',
+    RESILIENCE_LIMITS.MIN_LOG_MESSAGE_LENGTH,
+    RESILIENCE_LIMITS.MAX_LOG_MESSAGE_LENGTH,
+    RESILIENCE_DEFAULTS.maxLogMessageLength,
+  );
 
   return Object.freeze({
     root,
