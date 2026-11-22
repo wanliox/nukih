@@ -136,7 +136,7 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
 export function loadConfig(options = {}) {
   assertPlainObject(options, 'Configuration', ConfigError, { field: 'options' });
 
-  const root = resolve(resolvePath(DEFAULT_ROOT, options.root, 'root'));
+  const root = resolvePath(DEFAULT_ROOT, options.root, 'root');
   const source = resolvePath(root, options.source ?? root, 'source');
   const legacyDir = resolveWithinRoot(root, options.legacyDir ?? LAYOUT.legacyDir, 'legacyDir');
   const indexPath = resolveWithinRoot(root, options.indexPath ?? INDEX_FILE, 'indexPath');
