@@ -105,7 +105,7 @@ export function parseCliArgs(argv = [], { defaults = {}, options = CLI_OPTIONS }
     if (value === undefined) {
       value = argv[i + 1];
       if (value === undefined || value === '' || value.startsWith('--')) {
-        throw new ConfigError(`Missing value for ${flag}`, 'INVALID_ARGUMENT');
+        throw new ConfigError(`Missing value for ${flag}`, ERROR_CODES.MISSING_FIELD, { field: flag });
       }
       i += 1;
     }
