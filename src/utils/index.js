@@ -30,3 +30,4 @@ export { splitLines, escapeCell, compactLines } from './text.js';
 export { sha256, hasCrlf, isHexDigest } from './hash.js';
 export { listMarkdownFiles, readFileWithDigest, copyAndVerify, writeUtf8, joinPath } from './fs.js';
 export { immutable, successResult, failureResult, issue } from './results.js';
+export { sanitizeLogText, redactSensitive, formatSafeLogLine, safeLog } from './logging/index.js';
