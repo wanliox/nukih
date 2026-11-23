@@ -39,3 +39,30 @@ export function sanitizeLogText(text, { maxLength = LIMITS.MAX_STRING_LENGTH } =
   }
   return value;
 }
+
+/** Return a JSON-safe copy of metadata with sensitive keys and values redacted. */
+export function redactSensitive(value, seen = new WeakSet(), depth = 0) {
+  if (value === null || typeof value !== 'object') {
+    if (typeof value === 'string') return sanitizeLogText(value);
+    if (typeof value === 'number' || typeof value === 'boolean') return value;
+    return undefined;
+  }
+  if (depth > 4 || seen.has(value)) return REDACTED;
+  seen.add(value);
+
+  if (Array.isArray(value)) {
+    return value.slice(0, 20).map((item) => redactSensitive(item, seen, depth + 1));
+  }
+  if (Buffer.isBuffer(value)) return `[Buffer ${value.length} bytes]`;
+
+  const out = {};
+  for (const key of Object.keys(value)) {
+    if (SENSITIVE_KEY.test(key)) {
+      out[key] = REDACTED;
+      continue;
+    }
+    const clean = redactSensitive(value[key], seen, depth + 1);
+    if (clean !== undefined) out[key] = clean;
+  }
+  return out;
+}
