@@ -45,6 +45,8 @@ export const ERROR_CODES = Object.freeze({
   EISDIR: 'EISDIR',
   ENOTDIR: 'ENOTDIR',
   EEXIST: 'EEXIST',
+  ETIMEDOUT: 'ETIMEDOUT',
+  ECONNRESET: 'ECONNRESET',
 });
 
 export const ERROR_DESCRIPTIONS = Object.freeze({
