@@ -71,6 +71,11 @@ export const ERROR_DESCRIPTIONS = Object.freeze({
   [ERROR_CODES.PROCESSING_FAILED]: 'An archive processing stage failed',
   [ERROR_CODES.REPORTING_FAILED]: 'A reporting stage failed',
   [ERROR_CODES.VERIFICATION_FAILED]: 'Archive verification found discrepancies',
+  [ERROR_CODES.TIMEOUT]: 'An operation exceeded its configured timeout',
+  [ERROR_CODES.RETRY_EXHAUSTED]: 'All configured retry attempts failed',
+  [ERROR_CODES.CLEANUP_FAILED]: 'Failed to clean up a partial artifact after a failure',
+  [ERROR_CODES.ETIMEDOUT]: 'An operation timed out',
+  [ERROR_CODES.ECONNRESET]: 'A connection was reset by the peer',
   [ERROR_CODES.LEGACY_ARCHIVE_ERROR]: 'An unspecified legacy archive error occurred',
 });
 
