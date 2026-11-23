@@ -19,3 +19,23 @@ const REDACTION_PATTERNS = [
   // Bearer tokens in free-form text
   /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,
 ];
+
+/** Redact sensitive substrings and control characters from a log message. */
+export function sanitizeLogText(text, { maxLength = LIMITS.MAX_STRING_LENGTH } = {}) {
+  let value = typeof text === 'string' ? text : String(text ?? '');
+  if (!Number.isInteger(maxLength) || maxLength < 16) {
+    maxLength = LIMITS.MAX_STRING_LENGTH;
+  }
+  for (const pattern of REDACTION_PATTERNS) {
+    value = value.replace(pattern, (match, ...groups) => {
+      // Preserve the leading key/separator when a capture group exists.
+      const prefix = groups.find((g) => typeof g === 'string' && g !== undefined);
+      return prefix !== undefined ? `${prefix}${REDACTED}` : REDACTED;
+    });
+  }
+  value = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (value.length > maxLength) {
+    value = `${value.slice(0, maxLength - 12)}...[truncated]`;
+  }
+  return value;
+}
