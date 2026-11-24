@@ -66,3 +66,9 @@ export function redactSensitive(value, seen = new WeakSet(), depth = 0) {
   }
   return out;
 }
+
+/**
+ * Build a single bounded, sanitized JSON log line.
+ * Only scalar and shallow metadata is emitted; errors contribute a code and
+ * sanitized message, never a stack trace or full payload.
+ */
