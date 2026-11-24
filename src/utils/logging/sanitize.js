@@ -72,3 +72,19 @@ export function redactSensitive(value, seen = new WeakSet(), depth = 0) {
  * Only scalar and shallow metadata is emitted; errors contribute a code and
  * sanitized message, never a stack trace or full payload.
  */
+export function formatSafeLogLine(level, message, meta = {}, { maxLength = LIMITS.MAX_STRING_LENGTH } = {}) {
+  const safeLevel = typeof level === 'string' && /^[a-z]+$/i.test(level) ? level.toLowerCase() : 'info';
+  const entry = {
+    level: safeLevel,
+    message: sanitizeLogText(message, { maxLength }),
+    ...redactSensitive(meta ?? {}),
+  };
+  return JSON.stringify(entry);
+}
+
+/** Emit a sanitized log line through a pluggable sink (defaults to console.error). */
+export function safeLog(level, message, meta = {}, sink = console.error, options = {}) {
+  const line = formatSafeLogLine(level, message, meta, options);
+  if (typeof sink === 'function') sink(line);
+  return line;
+}
