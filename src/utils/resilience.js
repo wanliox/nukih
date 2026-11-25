@@ -134,3 +134,50 @@ export async function withRetry(operation, policy = {}, label = 'operation') {
  * accumulated rather than masking the original failure; when cleanup fails
  * we report a typed CLEANUP_FAILED error with the sanitized paths.
  */
+export async function cleanupArtifacts(paths, unlinkFn, { onWarning } = {}) {
+  assertArray(paths, 'Cleanup paths');
+  if (typeof unlinkFn !== 'function') {
+    throw new LegacyArchiveError('unlinkFn must be a function', ERROR_CODES.INVALID_TYPE, { field: 'unlinkFn' });
+  }
+  const cleaned = [];
+  const failures = [];
+  for (const path of paths) {
+    assertNonEmptyString(path, 'Cleanup path');
+    try {
+      await unlinkFn(path);
+      cleaned.push(path);
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        cleaned.push(path);
+        continue;
+      }
+      const message = sanitizeLogText(error?.message ?? String(error), { maxLength: 256 });
+      failures.push({ path, message });
+      if (typeof onWarning === 'function') onWarning(path, message);
+    }
+  }
+  return { cleaned, failures, ok: failures.length === 0 };
+}
+
+/** Run an operation and remove created artifacts if it fails. */
+export async function withCleanup(operation, paths, unlinkFn, { cleanupOnFailure = true, onWarning } = {}) {
+  if (typeof operation !== 'function') {
+    throw new LegacyArchiveError('operation must be a function', ERROR_CODES.INVALID_TYPE, { field: 'operation' });
+  }
+  try {
+    return await operation();
+  } catch (error) {
+    if (cleanupOnFailure && paths.length > 0) {
+      const result = await cleanupArtifacts(paths, unlinkFn, { onWarning });
+      if (!result.ok) {
+        throw new LegacyArchiveError(
+          `Cleanup failed after error: ${sanitizeLogText(error?.message ?? String(error), { maxLength: 256 })}`,
+          ERROR_CODES.CLEANUP_FAILED,
+          { details: { cleanupFailures: result.failures.length, cleaned: result.cleaned.length } },
+          // Preserve the original error as cause for diagnostics.
+        );
+      }
+    }
+    throw error;
+  }
+}
