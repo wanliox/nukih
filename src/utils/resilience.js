@@ -99,3 +99,38 @@ function delay(ms) {
  * Run an operation with retries and a per-attempt timeout.
  * Only transient errors are retried; other failures abort immediately.
  */
+export async function withRetry(operation, policy = {}, label = 'operation') {
+  assertPlainObject(policy, 'Policy');
+  const resolved = resolvePolicy(policy);
+  const failures = [];
+  const attempts = resolved.retries + 1;
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await withTimeout(operation, resolved.timeoutMs, label);
+    } catch (error) {
+      const safeMessage = sanitizeLogText(error?.message ?? String(error), { maxLength: 256 });
+      failures.push(safeMessage);
+      const canRetry = attempt < attempts && isRetryable(error);
+      if (!canRetry) {
+        if (resolved.retries > 0 && isRetryable(error)) {
+          throw new LegacyArchiveError(
+            `${label} failed after ${attempt} attempt(s): ${safeMessage}`,
+            ERROR_CODES.RETRY_EXHAUSTED,
+            { details: { label, attempts: attempt, failures } },
+          );
+        }
+        throw error;
+      }
+      const backoff = Math.min(resolved.retryDelayMs * 2 ** (attempt - 1), RESILIENCE_LIMITS.MAX_RETRY_DELAY_MS);
+      if (backoff > 0) await delay(backoff);
+    }
+  }
+  throw new LegacyArchiveError(`${label} failed`, ERROR_CODES.RETRY_EXHAUSTED, { details: { label, failures } });
+}
+
+/**
+ * Remove partial files created by a failed operation. Cleanup errors are
+ * accumulated rather than masking the original failure; when cleanup fails
+ * we report a typed CLEANUP_FAILED error with the sanitized paths.
+ */
