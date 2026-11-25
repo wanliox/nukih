@@ -28,3 +28,40 @@ export function isRetryable(error) {
 }
 
 /** Normalize and validate a policy object, applying defaults for missing keys. */
+export function resolvePolicy(policy = {}) {
+  assertPlainObject(policy, 'Policy');
+  const retries = policy.retries === undefined
+    ? RESILIENCE_DEFAULTS.retries
+    : assertInteger(policy.retries, 'retries', { min: 0, max: RESILIENCE_LIMITS.MAX_RETRIES, field: 'retries' });
+  const retryDelayMs = policy.retryDelayMs === undefined
+    ? RESILIENCE_DEFAULTS.retryDelayMs
+    : assertInteger(policy.retryDelayMs, 'retryDelayMs', {
+      min: 0, max: RESILIENCE_LIMITS.MAX_RETRY_DELAY_MS, field: 'retryDelayMs',
+    });
+  const timeoutMs = policy.timeoutMs === undefined
+    ? RESILIENCE_DEFAULTS.timeoutMs
+    : assertInteger(policy.timeoutMs, 'timeoutMs', {
+      min: 0, max: RESILIENCE_LIMITS.MAX_TIMEOUT_MS, field: 'timeoutMs',
+    });
+  const cleanupOnFailure = policy.cleanupOnFailure === undefined
+    ? RESILIENCE_DEFAULTS.cleanupOnFailure
+    : assertBoolean(policy.cleanupOnFailure, 'cleanupOnFailure', LegacyArchiveError, { field: 'cleanupOnFailure' });
+  const failFast = policy.failFast === undefined
+    ? RESILIENCE_DEFAULTS.failFast
+    : assertBoolean(policy.failFast, 'failFast', LegacyArchiveError, { field: 'failFast' });
+  return Object.freeze({ retries, retryDelayMs, timeoutMs, cleanupOnFailure, failFast });
+}
+
+/** Create a typed timeout error without leaking the operation's payload. */
+export function timeoutError(label, timeoutMs) {
+  return new LegacyArchiveError(
+    `${label} timed out after ${timeoutMs}ms`,
+    ERROR_CODES.TIMEOUT,
+    { details: { label, timeoutMs } },
+  );
+}
+
+/**
+ * Run an async operation with a hard timeout. A timeout of 0 disables it.
+ * The timer is always cleared, including on immediate failure.
+ */
