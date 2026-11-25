@@ -65,3 +65,37 @@ export function timeoutError(label, timeoutMs) {
  * Run an async operation with a hard timeout. A timeout of 0 disables it.
  * The timer is always cleared, including on immediate failure.
  */
+export async function withTimeout(operation, timeoutMs, label = 'operation') {
+  if (typeof operation !== 'function') {
+    throw new LegacyArchiveError('operation must be a function', ERROR_CODES.INVALID_TYPE, { field: 'operation' });
+  }
+  const ms = assertInteger(timeoutMs, 'timeoutMs', {
+    min: 0, max: RESILIENCE_LIMITS.MAX_TIMEOUT_MS, field: 'timeoutMs',
+  });
+  if (ms === 0) return operation();
+
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(operation),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(timeoutError(label, ms)), ms);
+        if (typeof timer.unref === 'function') timer.unref();
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+function delay(ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    if (typeof timer.unref === 'function') timer.unref();
+  });
+}
+
+/**
+ * Run an operation with retries and a per-attempt timeout.
+ * Only transient errors are retried; other failures abort immediately.
+ */
