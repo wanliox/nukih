@@ -10,7 +10,8 @@
   "scripts": {
     "inventory:legacy": "node scripts/inventory-legacy.mjs",
     "verify:legacy": "node scripts/verify-legacy.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node scripts/test",
+    "test:unit": "node scripts/test --test-reporter=spec"
   },
   "files": [
     "src",
