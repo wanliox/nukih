@@ -97,3 +97,19 @@ export async function createArchiveFixture({ names = ['aaaaa-00001.md', 'bbbbb-0
 
   return { ...fixture, archiveDir, files, entries };
 }
+
+/** Return an entry object shaped for renderIndex / renderManifest / buildReports. */
+export function makeEntryFixture(name = 'aaaaa-00001.md', overrides = {}) {
+  const content = overrides.content ?? buildDocument();
+  return {
+    file: name,
+    bytes: overrides.bytes ?? Buffer.byteLength(content),
+    sha256: overrides.sha256 ?? sha256(content),
+    crlf: overrides.crlf ?? content.includes('\r\n'),
+    updatedAt: overrides.updatedAt ?? DEFAULT_UPDATED,
+    column: overrides.column ?? DEFAULT_COLUMN,
+    topic: overrides.topic ?? DEFAULT_TITLE,
+    title: overrides.title ?? DEFAULT_TITLE,
+    sourceCount: overrides.sourceCount ?? 2,
+  };
+}
