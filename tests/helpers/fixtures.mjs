@@ -67,3 +67,33 @@ export async function writeLegacyFile(fixture, name, overrides = {}) {
   await fixture.write(name, text);
   return { name, text, bytes: Buffer.byteLength(text), sha256: sha256(text) };
 }
+
+/**
+ * Build a ready-to-verify archive fixture: legacy documents in `archive/`
+ * plus matching INDEX.md and manifest.json produced by the canonical renderers.
+ */
+export async function createArchiveFixture({ names = ['aaaaa-00001.md', 'bbbbb-00002.md'], lineEnding = '\r\n' } = {}) {
+  const fixture = await createTempDir('nukih-archive-');
+  const archiveDir = fixture.path('docs', 'legacy');
+  await mkdir(archiveDir, { recursive: true });
+
+  const files = [];
+  for (const [index, name] of names.entries()) {
+    const text = buildDocument({
+      title: `Document ${index + 1} 标题`,
+      lineEnding,
+      sources: [{ headline: `Headline ${index + 1}`, url: `https://example.com/source/${index + 1}` }],
+    });
+    await fixture.write(join('docs', 'legacy', name), text);
+    files.push({ name, text, bytes: Buffer.byteLength(text), sha256: sha256(text) });
+  }
+
+  const { buildIndexEntries } = await import('../../src/core/document.js');
+  const { renderIndex, renderManifest } = await import('../../src/core/archive.js');
+  const entries = await buildIndexEntries(archiveDir);
+  const basePath = 'docs/legacy';
+  await fixture.write(join('docs', 'legacy', 'INDEX.md'), renderIndex(entries, { basePath }));
+  await fixture.write(join('docs', 'legacy', 'manifest.json'), `${JSON.stringify(renderManifest(entries, { basePath }), null, 2)}\n`);
+
+  return { ...fixture, archiveDir, files, entries };
+}
