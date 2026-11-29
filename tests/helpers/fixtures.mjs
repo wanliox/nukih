@@ -41,3 +41,29 @@ export function buildDocument({
 }
 
 /** Create an isolated temporary directory with convenient file helpers. */
+export async function createTempDir(prefix = 'nukih-test-') {
+  const dir = await mkdtemp(join(tmpdir(), prefix));
+  return {
+    dir,
+    path: (...parts) => join(dir, ...parts),
+    async write(name, content) {
+      const target = join(dir, name);
+      await mkdir(join(target, '..'), { recursive: true });
+      await writeFile(target, content);
+      return target;
+    },
+    async read(name) {
+      return readFile(join(dir, name), 'utf8');
+    },
+    async cleanup() {
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Write a single valid legacy document named like `aaaaa-00001.md`. */
+export async function writeLegacyFile(fixture, name, overrides = {}) {
+  const text = typeof overrides === 'string' ? overrides : buildDocument(overrides);
+  await fixture.write(name, text);
+  return { name, text, bytes: Buffer.byteLength(text), sha256: sha256(text) };
+}
