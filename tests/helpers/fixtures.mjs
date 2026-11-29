@@ -13,3 +13,31 @@ export const DEFAULT_UPDATED = '09-24 2026-09-24 00:29(UTC+8)';
 export const DEFAULT_COLUMN = 'AI Builders Digest';
 
 /** Build a well-formed legacy document with configurable sections and line endings. */
+export function buildDocument({
+  title = DEFAULT_TITLE,
+  updatedAt = DEFAULT_UPDATED,
+  column = DEFAULT_COLUMN,
+  topic = DEFAULT_TITLE,
+  summary = '中新网厦门5月27日电 (林永传)27日在厦门举行的中跨展新闻通气会通报。',
+  body = '展会期间将举办20余场高品质配套活动，聚焦AI智能体与GEO优化。',
+  sources = [
+    { headline: '黑芝麻智能 A1000 芯片商用，大算力、低功耗。', url: 'https://github.com/example/repo/blob/main/first.md' },
+    { headline: '柔性电池技术突破，可穿戴设备续航能力实现翻倍提升。', url: 'https://github.com/example/repo/commit/abc123' },
+  ],
+  lineEnding = '\r\n',
+  includeEndMarker = true,
+} = {}) {
+  const lines = [title, ''];
+  if (updatedAt !== null) lines.push(`更新时间：${updatedAt}`, '');
+  if (column !== null) {
+    lines.push(topic === null ? `栏目：${column}` : `栏目：${column}　主题：${topic}`, '');
+  }
+  lines.push('摘要', summary, '', '正文', body, '');
+  if (includeEndMarker) lines.push('(完)', '');
+  for (const source of sources) {
+    lines.push(source.headline, `| 来源：${source.url}`, '');
+  }
+  return lines.join(lineEnding);
+}
+
+/** Create an isolated temporary directory with convenient file helpers. */
