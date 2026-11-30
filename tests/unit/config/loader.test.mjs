@@ -26,3 +26,20 @@ test('defaults expose frozen layout, naming, and resilience constants', () => {
   assert.match('aaaaa-00001.md', /^[a-z]{5}-\d{5}\.md$/);
   assert.ok(DEFAULT_ROOT.endsWith('nukih') || DEFAULT_ROOT.endsWith('nukih/'));
 });
+
+test('loadConfig resolves defaults, freezes output, and is idempotent', () => {
+  const config = loadConfig();
+  assert.equal(config.root, DEFAULT_ROOT);
+  assert.equal(config.source, DEFAULT_ROOT);
+  assert.equal(config.legacyDir, `${DEFAULT_ROOT}/docs/legacy`);
+  assert.equal(config.indexPath, `${DEFAULT_ROOT}/docs/legacy/INDEX.md`);
+  assert.equal(config.manifestPath, `${DEFAULT_ROOT}/docs/legacy/manifest.json`);
+  assert.equal(config.strictNames, true);
+  assert.equal(config.dryRun, false);
+  assert.equal(config.retries, RESILIENCE_DEFAULTS.retries);
+  assert.equal(config.retryDelayMs, RESILIENCE_DEFAULTS.retryDelayMs);
+  assert.equal(config.timeoutMs, RESILIENCE_DEFAULTS.timeoutMs);
+  assert.equal(config.maxLogMessageLength, RESILIENCE_DEFAULTS.maxLogMessageLength);
+  assert.ok(Object.isFrozen(config));
+  assert.deepEqual(loadConfig(config), config);
+});
