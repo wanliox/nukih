@@ -23,3 +23,25 @@ test('buildEntry merges integrity and parsed metadata with null-safe defaults', 
   assert.equal(sparse.title, null);
   assert.equal(sparse.sourceCount, 0);
 });
+
+test('processArchive archives validated files byte-for-byte and removes originals', async () => {
+  const fixture = await createTempDir();
+  try {
+    const first = await writeLegacyFile(fixture, 'aaaaa-00001.md');
+    const second = await writeLegacyFile(fixture, 'bbbbb-00002.md', { lineEnding: '\n' });
+    const descriptors = [
+      makeDescriptor({ file: first.name, path: fixture.path(first.name), content: first.text }),
+      makeDescriptor({ file: second.name, path: fixture.path(second.name), content: second.text }),
+    ];
+    const result = await processArchive(descriptors, { legacyDir: fixture.path('docs', 'legacy') });
+    assert.equal(result.ok, true);
+    assert.equal(result.entries.length, 2);
+    assert.equal(result.bytes, first.bytes + second.bytes);
+    assert.equal(result.dryRun, false);
+    assert.equal(await fixture.read(`docs/legacy/${first.name}`), first.text);
+    await assert.rejects(fixture.read(first.name), (e) => e.code === 'ENOENT');
+    assert.ok(Object.isFrozen(result.entries));
+  } finally {
+    await fixture.cleanup();
+  }
+});
