@@ -51,3 +51,31 @@ test('parseLegacyDocument rejects empty, untitled, missing-marker and empty-sect
   }
   assert.throws(() => parseLegacyDocument(123), (e) => e.code === ERROR_CODES.INVALID_TYPE);
 });
+
+test('parseLegacyDocument ignores orphan source lines and includes only paired headlines', () => {
+  const text = [
+    'Title',
+    '摘要',
+    'Summary',
+    '正文',
+    'Body',
+    '(完)',
+    '| 来源：https://example.com/orphan',
+    'Paired headline',
+    '| 来源：https://example.com/paired',
+    'Trailing unpaired headline',
+  ].join('\n');
+  const doc = parseLegacyDocument(text);
+  assert.equal(doc.sourceCount, 1);
+  assert.deepEqual(doc.sources, [{ headline: 'Paired headline', url: 'https://example.com/paired' }]);
+});
+
+test('hash helpers compute lowercase SHA-256 and detect CRLF', () => {
+  const buffer = Buffer.from('a\r\nb', 'utf8');
+  assert.equal(isHexDigest(sha256(buffer)), true);
+  assert.equal(sha256(buffer), sha256('a\r\nb'));
+  assert.equal(hasCrlf(buffer), true);
+  assert.equal(hasCrlf(Buffer.from('a\nb')), false);
+  assert.throws(() => sha256(42), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+  assert.throws(() => hasCrlf('str'), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+});
