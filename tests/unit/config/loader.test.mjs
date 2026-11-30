@@ -70,3 +70,32 @@ test('loadConfig accepts custom options and boundary values', () => {
   assert.equal(config.maxLogMessageLength, RESILIENCE_LIMITS.MIN_LOG_MESSAGE_LENGTH);
   assert.equal(configPath(config, 'docs/legacy/INDEX.md'), '/tmp/nukih-root/docs/legacy/INDEX.md');
 });
+
+test('loadConfig rejects non-objects, invalid flags, out-of-range integers, and escaping paths', () => {
+  for (const bad of [null, undefined, [], 'root', 42]) {
+    assert.throws(() => loadConfig(bad), (e) => e instanceof ConfigError && e.code === ERROR_CODES.INVALID_TYPE || e.code === ERROR_CODES.MISSING_FIELD);
+  }
+  assert.throws(() => loadConfig({ retries: -1 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => loadConfig({ retries: RESILIENCE_LIMITS.MAX_RETRIES + 1 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => loadConfig({ retries: 1.5 }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => loadConfig({ timeoutMs: RESILIENCE_LIMITS.MAX_TIMEOUT_MS + 1 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => loadConfig({ retryDelayMs: -1 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => loadConfig({ maxLogMessageLength: 8 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => loadConfig({ strictNames: 'yes' }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => loadConfig({ dryRun: 1 }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => loadConfig({ root: '../escape' }), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => loadConfig({ root: '' }), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => loadConfig({ legacyDir: '../outside' }), (e) => e.code === ERROR_CODES.CONFIG_PATH_ESCAPE);
+  assert.throws(() => loadConfig({ indexPath: '../../INDEX.md' }), (e) => e.code === ERROR_CODES.CONFIG_PATH_ESCAPE);
+});
+
+test('resolveWithinRoot and resolvePath enforce their distinct containment policies', () => {
+  const root = '/tmp/nukih-root';
+  assert.equal(resolveWithinRoot(root, 'docs', 'docs'), '/tmp/nukih-root/docs');
+  assert.equal(resolveWithinRoot(root, undefined, 'docs'), root);
+  assert.throws(() => resolveWithinRoot(root, '../outside', 'target'), (e) => e.code === ERROR_CODES.CONFIG_PATH_ESCAPE);
+  assert.equal(resolvePath(root, '../fixtures/source', 'source'), '/tmp/fixtures/source');
+  assert.throws(() => resolvePath(root, '../a/../../b', 'source'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => configPath({}, 'INDEX.md'), (e) => e instanceof ConfigError);
+  assert.throws(() => configPath({ root }, '../INDEX.md'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+});
