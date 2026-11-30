@@ -99,3 +99,35 @@ test('resolveWithinRoot and resolvePath enforce their distinct containment polic
   assert.throws(() => configPath({}, 'INDEX.md'), (e) => e instanceof ConfigError);
   assert.throws(() => configPath({ root }, '../INDEX.md'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
 });
+
+test('parseCliArgs supports --flag value and --flag=value plus custom specs', () => {
+  assert.deepEqual(parseCliArgs([]), {});
+  assert.deepEqual(parseCliArgs(['--dry-run', '--retries=3', '--root', '/tmp/x']), {
+    dryRun: true,
+    retries: 3,
+    root: '/tmp/x',
+  });
+  assert.equal(parseCliArgs(['--keep-partial']).cleanupOnFailure, false);
+  assert.equal(parseCliArgs(['--fail-fast']).failFast, true);
+  assert.deepEqual(parseCliArgs(['--source=input'], {
+    defaults: { dryRun: false },
+    options: { '--source': { key: 'source', kind: 'string' } },
+  }), { dryRun: false, source: 'input' });
+});
+
+test('parseCliArgs rejects unknown flags, missing values, bad booleans and bad integers', () => {
+  assert.throws(() => parseCliArgs('not-array'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => parseCliArgs([null]), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => parseCliArgs(['--unknown']), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+  assert.throws(() => parseCliArgs(['--dry-run=true']), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+  assert.throws(() => parseCliArgs(['--root']), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => parseCliArgs(['--root', '--dry-run']), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => parseCliArgs(['--root', '   ']), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => parseCliArgs(['--retries', 'abc']), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => parseCliArgs(['--retries=2.5']), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => parseCliArgs([], { defaults: 'bad' }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => parseCliArgs([], { options: [] }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => parseCliArgs(['--x'], {
+    options: { '--x': { key: 'x', kind: 'unknownKind' } },
+  }), (e) => e.code === ERROR_CODES.INVALID_CONFIG);
+});
