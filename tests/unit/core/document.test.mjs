@@ -96,3 +96,42 @@ test('collectLegacyFiles filters strict names, sorts, and handles empty director
     await fixture.cleanup();
   }
 });
+
+test('inspectLegacyFile and buildIndexEntries produce exact digest metadata', async () => {
+  const fixture = await createTempDir();
+  try {
+    const first = await writeLegacyFile(fixture, 'aaaaa-00001.md');
+    const second = await writeLegacyFile(fixture, 'bbbbb-00002.md', { lineEnding: '\n' });
+    const info = await inspectLegacyFile(fixture.path(first.name));
+    assert.equal(info.file, first.name);
+    assert.equal(info.bytes, first.bytes);
+    assert.equal(info.sha256, first.sha256);
+    assert.equal(info.crlf, true);
+    assert.equal(info.sourceCount, 2);
+    assert.ok(Object.isFrozen(info));
+
+    const entries = await buildIndexEntries(fixture.dir);
+    assert.equal(entries.length, 2);
+    assert.equal(entries[0].file, 'aaaaa-00001.md');
+    assert.equal(entries[1].crlf, false);
+    assert.equal(entries[1].sha256, second.sha256);
+    await assert.rejects(inspectLegacyFile(fixture.path('README.md'))
+      .catch(() => inspectLegacyFile(fixture.dir)), (e) => e.code === 'ENOENT' || e.code === ERROR_CODES.INVALID_FILE);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test('inspectLegacyFile wraps malformed documents with filename context', async () => {
+  const fixture = await createTempDir();
+  try {
+    await fixture.write('ccccc-00003.md', 'broken document');
+    await assert.rejects(inspectLegacyFile(fixture.path('ccccc-00003.md')), (e) => (
+      e instanceof LegacyArchiveError
+      && e.code === ERROR_CODES.INVALID_DOCUMENT
+      && e.message.includes('ccccc-00003.md')
+    ));
+  } finally {
+    await fixture.cleanup();
+  }
+});
