@@ -32,3 +32,22 @@ test('parseLegacyDocument handles LF, CRLF, missing topic, and zero sources', ()
   assert.ok(Object.isFrozen(doc));
   assert.ok(Object.isFrozen(doc.sources));
 });
+
+test('parseLegacyDocument rejects empty, untitled, missing-marker and empty-section documents', () => {
+  const cases = [
+    '',
+    '   ',
+    '\r\n摘要\r\n正文\r\n',
+    'Title\r\n摘要\r\nOnly summary\r\n',
+    'Title\r\n正文\r\nOnly body\r\n',
+    'Title\r\n正文\r\nBody\r\n摘要\r\nSummary\r\n',
+    'Title\r\n摘要\r\n摘要内容\r\n正文\r\n(完)\r\n',
+    'Title\r\n摘要\r\n摘要内容\r\n正文\r\n(完)\r\nHeadline\r\n',
+  ];
+  for (const text of cases) {
+    assert.throws(() => parseLegacyDocument(text), (e) => (
+      e instanceof LegacyArchiveError && e.code === ERROR_CODES.INVALID_DOCUMENT
+    ), `Expected INVALID_DOCUMENT for: ${JSON.stringify(text)}`);
+  }
+  assert.throws(() => parseLegacyDocument(123), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+});
