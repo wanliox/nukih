@@ -79,3 +79,20 @@ test('hash helpers compute lowercase SHA-256 and detect CRLF', () => {
   assert.throws(() => sha256(42), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
   assert.throws(() => hasCrlf('str'), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
 });
+
+test('collectLegacyFiles filters strict names, sorts, and handles empty directories', async () => {
+  const fixture = await createTempDir();
+  try {
+    assert.deepEqual(await collectLegacyFiles(fixture.dir), []);
+    await fixture.write('zzzzz-00002.md', buildDocument());
+    await fixture.write('aaaaa-00001.md', buildDocument());
+    await fixture.write('README.md', '# readme');
+    await fixture.write('subdir/bbbbb-00003.md', buildDocument());
+    assert.deepEqual(await collectLegacyFiles(fixture.dir), ['aaaaa-00001.md', 'zzzzz-00002.md']);
+    assert.deepEqual(await collectLegacyFiles(fixture.dir, { strictNames: false }), ['README.md', 'aaaaa-00001.md', 'zzzzz-00002.md']);
+    await assert.rejects(collectLegacyFiles(fixture.dir, { strictNames: 'no' }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+    await assert.rejects(collectLegacyFiles(fixture.path('missing')), (e) => e.code === 'ENOENT');
+  } finally {
+    await fixture.cleanup();
+  }
+});
