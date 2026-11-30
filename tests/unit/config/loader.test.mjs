@@ -43,3 +43,30 @@ test('loadConfig resolves defaults, freezes output, and is idempotent', () => {
   assert.ok(Object.isFrozen(config));
   assert.deepEqual(loadConfig(config), config);
 });
+
+test('loadConfig accepts custom options and boundary values', () => {
+  const root = '/tmp/nukih-root';
+  const config = loadConfig({
+    root,
+    source: 'input',
+    strictNames: false,
+    dryRun: true,
+    retries: 0,
+    retryDelayMs: RESILIENCE_LIMITS.MAX_RETRY_DELAY_MS,
+    timeoutMs: 0,
+    cleanupOnFailure: false,
+    atomicWrites: false,
+    failFast: true,
+    maxLogMessageLength: RESILIENCE_LIMITS.MIN_LOG_MESSAGE_LENGTH,
+  });
+  assert.equal(config.source, '/tmp/nukih-root/input');
+  assert.equal(config.strictNames, false);
+  assert.equal(config.dryRun, true);
+  assert.equal(config.retries, 0);
+  assert.equal(config.timeoutMs, 0);
+  assert.equal(config.failFast, true);
+  assert.equal(config.cleanupOnFailure, false);
+  assert.equal(config.atomicWrites, false);
+  assert.equal(config.maxLogMessageLength, RESILIENCE_LIMITS.MIN_LOG_MESSAGE_LENGTH);
+  assert.equal(configPath(config, 'docs/legacy/INDEX.md'), '/tmp/nukih-root/docs/legacy/INDEX.md');
+});
