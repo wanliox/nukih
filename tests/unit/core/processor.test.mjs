@@ -64,3 +64,26 @@ test('processArchive dry-run builds identical entries without touching files', a
     await fixture.cleanup();
   }
 });
+
+test('processArchive handles empty descriptors and reports processing failures per file', async () => {
+  const fixture = await createTempDir();
+  try {
+    const empty = await processArchive([], { legacyDir: fixture.path('docs', 'legacy') });
+    assert.equal(empty.ok, true);
+    assert.deepEqual(empty.entries, []);
+
+    const descriptor = makeDescriptor({
+      file: 'aaaaa-00001.md',
+      path: fixture.path('missing.md'),
+      content: 'whatever',
+    });
+    const result = await processArchive([descriptor], { legacyDir: fixture.path('docs', 'legacy') });
+    assert.equal(result.ok, false);
+    assert.equal(result.entries.length, 0);
+    assert.equal(result.findings.length, 1);
+    assert.equal(result.findings[0].code, ERROR_CODES.PROCESSING_FAILED);
+    assert.equal(result.findings[0].file, 'aaaaa-00001.md');
+  } finally {
+    await fixture.cleanup();
+  }
+});
