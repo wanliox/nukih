@@ -71,3 +71,29 @@ test('validateSources returns descriptors for valid documents and empty input', 
     await fixture.cleanup();
   }
 });
+
+test('validateSources collects findings for unsafe names, missing files, directories and malformed docs', async () => {
+  const fixture = await createTempDir();
+  try {
+    await fixture.write('ccccc-00003.md', 'not a valid digest document');
+    await fixture.write('subdir', 'x');
+    const result = await validateSources(fixture.dir, [
+      '../escape.md',
+      'missing.md',
+      'subdir',
+      'ccccc-00003.md',
+    ]);
+    assert.equal(result.ok, false);
+    assert.equal(result.valid, false);
+    assert.equal(result.findings.length, 4);
+    assert.equal(result.findings[0].code, ERROR_CODES.VALIDATION_FAILED);
+    assert.equal(result.findings[1].code, ERROR_CODES.INVALID_FILE);
+    assert.equal(result.findings[2].code, ERROR_CODES.INVALID_FILE);
+    assert.equal(result.findings[3].code, ERROR_CODES.INVALID_DOCUMENT);
+    assert.equal(result.descriptors.length, 0);
+    assert.match(result.findings[3].message, /ccccc-00003\.md/);
+    assert.ok(!buildDocument().includes('not a valid'));
+  } finally {
+    await fixture.cleanup();
+  }
+});
