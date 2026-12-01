@@ -45,3 +45,22 @@ test('processArchive archives validated files byte-for-byte and removes original
     await fixture.cleanup();
   }
 });
+
+test('processArchive dry-run builds identical entries without touching files', async () => {
+  const fixture = await createTempDir();
+  try {
+    const first = await writeLegacyFile(fixture, 'aaaaa-00001.md');
+    const descriptor = makeDescriptor({ file: first.name, path: fixture.path(first.name), content: first.text });
+    const result = await processArchive([descriptor], {
+      legacyDir: fixture.path('docs', 'legacy'),
+      dryRun: true,
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.entries[0].sha256, first.sha256);
+    assert.equal(result.dryRun, true);
+    assert.equal(await fixture.read(first.name), first.text);
+    await assert.rejects(fixture.read('docs/legacy/aaaaa-00001.md'), (e) => e.code === 'ENOENT');
+  } finally {
+    await fixture.cleanup();
+  }
+});
