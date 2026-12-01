@@ -97,3 +97,9 @@ test('validateSources collects findings for unsafe names, missing files, directo
     await fixture.cleanup();
   }
 });
+
+test('validateSources rejects invalid directory and name-list arguments', async () => {
+  await assert.rejects(validateSources('', []), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  await assert.rejects(validateSources('/tmp', 'not-an-array'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  await assert.rejects(validateSources('/tmp', ['']), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+});
