@@ -41,3 +41,38 @@ test('mapError handles Node fs codes, unknown codes, non-Error throws and unknow
   const unknownTyped = mapError(new LegacyArchiveError('oops', 'NOT_A_CODE'));
   assert.equal(unknownTyped.code, ERROR_CODES.LEGACY_ARCHIVE_ERROR);
 });
+
+test('mapError and mapFindings validate their context and input shapes', () => {
+  for (const bad of ['', '   ', undefined, 123]) {
+    assert.throws(() => mapError(new Error('x'), bad), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+    assert.throws(() => mapFindings([], bad), (e) => e.code === ERROR_CODES.INVALID_ARGUMENT);
+  }
+  assert.throws(() => mapFindings('not-an-array'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+});
+
+test('mapFindings summarizes empty, single, and multiple findings deterministically', () => {
+  assert.equal(mapFindings([]), null);
+  const one = mapFindings([issue(ERROR_CODES.INVALID_DOCUMENT, 'bad doc')], 'validate');
+  assert.equal(one.code, ERROR_CODES.INVALID_DOCUMENT);
+  assert.deepEqual(one.codes, [ERROR_CODES.INVALID_DOCUMENT]);
+  assert.equal(one.cliMessage, 'validate: bad doc');
+  assert.ok(Object.isFrozen(one.findings));
+
+  const many = mapFindings([
+    issue(ERROR_CODES.INVALID_FILE, 'missing'),
+    issue('UNLISTED_CODE', 'weird'),
+    issue(ERROR_CODES.INVALID_FILE, 'unreadable'),
+  ]);
+  assert.equal(many.code, ERROR_CODES.INVALID_FILE);
+  assert.deepEqual(many.codes, [ERROR_CODES.INVALID_FILE, ERROR_CODES.VALIDATION_FAILED]);
+  assert.match(many.message, /3 issue\(s\)/);
+  assert.equal(many.description, describeErrorCode(ERROR_CODES.INVALID_FILE));
+});
+
+test('formatError yields CLI line for mapped descriptors and safe fallback otherwise', () => {
+  const mapped = mapError(new LegacyArchiveError('broken', ERROR_CODES.INVALID_INDEX), 'verify');
+  assert.equal(formatError(mapped), 'verify: broken');
+  assert.equal(formatError(null), 'legacy-archive: Unknown failure');
+  assert.equal(formatError({}), 'legacy-archive: Unknown failure');
+  assert.throws(() => formatError('bad'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+});
