@@ -28,3 +28,24 @@ test('validateConfig accepts a loaded config and flags legacyDir === root', () =
   assert.throws(() => validateConfig(null), (e) => e.code === ERROR_CODES.MISSING_FIELD);
   assert.throws(() => validateConfig({ ...config, strictNames: 'yes' }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
 });
+
+test('validateManifestData checks schema version, files array, and each entry', () => {
+  assert.equal(validateManifestData({ version: 1, files: [] }).ok, true);
+  assert.equal(validateManifestData({ version: 1, files: [{
+    file: 'aaaaa-00001.md', sha256: 'a'.repeat(64), bytes: 12,
+  }] }).ok, true);
+
+  const missingFiles = validateManifestData({ version: 2, files: null });
+  assert.equal(missingFiles.ok, false);
+  assert.deepEqual(missingFiles.findings.map((f) => f.code), [
+    ERROR_CODES.INVALID_MANIFEST, ERROR_CODES.INVALID_MANIFEST,
+  ]);
+
+  const invalid = validateManifestData({ version: 1, files: [
+    { file: '', sha256: 'BAD', bytes: -1 },
+    null,
+  ] });
+  assert.equal(invalid.findings.length, 6);
+  assert.ok(invalid.findings.every((f) => f.code === ERROR_CODES.INVALID_MANIFEST));
+  assert.throws(() => validateManifestData([]), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+});
