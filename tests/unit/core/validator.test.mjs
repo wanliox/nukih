@@ -49,3 +49,25 @@ test('validateManifestData checks schema version, files array, and each entry', 
   assert.ok(invalid.findings.every((f) => f.code === ERROR_CODES.INVALID_MANIFEST));
   assert.throws(() => validateManifestData([]), (e) => e.code === ERROR_CODES.INVALID_TYPE);
 });
+
+test('validateSources returns descriptors for valid documents and empty input', async () => {
+  const fixture = await createTempDir();
+  try {
+    const empty = await validateSources(fixture.dir, []);
+    assert.equal(empty.ok, true);
+    assert.deepEqual(empty.descriptors, []);
+
+    const first = await writeLegacyFile(fixture, 'aaaaa-00001.md');
+    const second = await writeLegacyFile(fixture, 'bbbbb-00002.md', { lineEnding: '\n' });
+    const result = await validateSources(fixture.dir, [first.name, second.name]);
+    assert.equal(result.ok, true);
+    assert.equal(result.descriptors.length, 2);
+    assert.equal(result.descriptors[0].sha256, first.sha256);
+    assert.equal(result.descriptors[0].bytes, first.bytes);
+    assert.equal(result.descriptors[0].crlf, true);
+    assert.equal(result.descriptors[1].crlf, false);
+    assert.ok(Object.isFrozen(result.descriptors));
+  } finally {
+    await fixture.cleanup();
+  }
+});
