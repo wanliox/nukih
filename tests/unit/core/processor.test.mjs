@@ -87,3 +87,8 @@ test('processArchive handles empty descriptors and reports processing failures p
     await fixture.cleanup();
   }
 });
+
+test('processArchive validates its arguments', async () => {
+  await assert.rejects(processArchive('bad', { legacyDir: '/tmp/x' }), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  await assert.rejects(processArchive([]), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+});
