@@ -39,3 +39,32 @@ test('assertNonEmptyString covers normal, boundary, empty and malformed input', 
   assert.throws(() => assertNonEmptyString('line\nbreak', 'value'), (e) => e.code === ERROR_CODES.UNSAFE_IDENTIFIER);
   assert.equal(assertNonEmptyString('line\nbreak', 'value', undefined, { allowControlCharacters: true }), 'line\nbreak');
 });
+
+test('assertArray enforces type and collection size bounds', () => {
+  assert.deepEqual(assertArray([], 'items'), []);
+  assert.equal(assertArray(new Array(LIMITS.MAX_COLLECTION_SIZE).fill(1), 'items').length, LIMITS.MAX_COLLECTION_SIZE);
+  assert.throws(() => assertArray(undefined, 'items'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => assertArray('abc', 'items'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => assertArray([], 'items', undefined, { allowEmpty: false }), (e) => e.code === ERROR_CODES.EMPTY_COLLECTION);
+  assert.throws(
+    () => assertArray(new Array(LIMITS.MAX_COLLECTION_SIZE + 1), 'items'),
+    (e) => e.code === ERROR_CODES.OUT_OF_RANGE,
+  );
+});
+
+test('assertPlainObject, assertBoolean, assertRequiredField reject wrong shapes', () => {
+  assert.deepEqual(assertPlainObject({}, 'obj'), {});
+  assert.deepEqual(assertPlainObject({ a: 1 }, 'obj'), { a: 1 });
+  for (const bad of [undefined, null, [], 'str', 5]) {
+    assert.throws(() => assertPlainObject(bad, 'obj'), (e) => (
+      bad == null ? e.code === ERROR_CODES.MISSING_FIELD : e.code === ERROR_CODES.INVALID_TYPE
+    ));
+  }
+  assert.equal(assertBoolean(true, 'flag'), true);
+  assert.equal(assertBoolean(false, 'flag'), false);
+  assert.throws(() => assertBoolean('true', 'flag'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  assert.throws(() => assertBoolean(undefined, 'flag'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.equal(assertRequiredField({ key: 0 }, 'key'), 0);
+  assert.throws(() => assertRequiredField({}, 'key'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  assert.throws(() => assertRequiredField(null, 'key'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+});
