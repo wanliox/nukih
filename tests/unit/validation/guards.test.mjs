@@ -81,3 +81,30 @@ test('assertInteger enforces inclusive bounds and rejects floats / NaN', () => {
   assert.throws(() => assertInteger(-1, 'n', { min: 0, max: 10 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
   assert.throws(() => assertInteger(11, 'n', { min: 0, max: 10 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
 });
+
+test('assertSafePath rejects traversal, control chars, null bytes, and relative escapes', () => {
+  assert.equal(assertSafePath('docs/legacy', 'path'), 'docs/legacy');
+  assert.equal(assertSafePath('/tmp/archive', 'path'), '/tmp/archive');
+  assert.throws(() => assertSafePath('../outside', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('a/../../b', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('..', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('.', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('a\u0000b', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('a\nb', 'path'), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('/abs/path', 'path', { allowAbsolute: false }), (e) => e.code === ERROR_CODES.UNSAFE_PATH);
+  assert.throws(() => assertSafePath('x'.repeat(LIMITS.MAX_PATH_LENGTH + 1), 'path'), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+});
+
+test('assertSafeIdentifier, assertSha256, and assertHttpUrl enforce their formats', () => {
+  assert.equal(assertSafeIdentifier('aaaaa-00001.md'), 'aaaaa-00001.md');
+  assert.throws(() => assertSafeIdentifier('../evil.md'), (e) => e.code === ERROR_CODES.UNSAFE_IDENTIFIER);
+  assert.throws(() => assertSafeIdentifier('_leading.md'), (e) => e.code === ERROR_CODES.UNSAFE_IDENTIFIER);
+  assert.equal(assertSha256(VALID_DIGEST), VALID_DIGEST);
+  assert.throws(() => assertSha256(VALID_DIGEST.toUpperCase()), (e) => e.code === ERROR_CODES.INVALID_DIGEST);
+  assert.throws(() => assertSha256('deadbeef'), (e) => e.code === ERROR_CODES.INVALID_DIGEST);
+  assert.equal(assertHttpUrl('https://example.com/a?x=1'), 'https://example.com/a?x=1');
+  assert.equal(assertHttpUrl('http://example.com'), 'http://example.com');
+  for (const bad of ['ftp://example.com', 'https://user:pass@example.com', 'not-a-url', 'https://exa mple.com']) {
+    assert.throws(() => assertHttpUrl(bad, 'url'), (e) => e.code === ERROR_CODES.INVALID_URL);
+  }
+});
