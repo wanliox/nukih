@@ -68,3 +68,16 @@ test('assertPlainObject, assertBoolean, assertRequiredField reject wrong shapes'
   assert.throws(() => assertRequiredField({}, 'key'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
   assert.throws(() => assertRequiredField(null, 'key'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
 });
+
+test('assertInteger enforces inclusive bounds and rejects floats / NaN', () => {
+  assert.equal(assertInteger(0, 'n', { min: 0, max: 10 }), 0);
+  assert.equal(assertInteger(10, 'n', { min: 0, max: 10 }), 10);
+  for (const bad of [undefined, null]) {
+    assert.throws(() => assertInteger(bad, 'n'), (e) => e.code === ERROR_CODES.MISSING_FIELD);
+  }
+  for (const bad of [1.5, NaN, Infinity, '3', true]) {
+    assert.throws(() => assertInteger(bad, 'n'), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+  }
+  assert.throws(() => assertInteger(-1, 'n', { min: 0, max: 10 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+  assert.throws(() => assertInteger(11, 'n', { min: 0, max: 10 }), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
+});
