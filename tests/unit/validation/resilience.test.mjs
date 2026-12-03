@@ -45,3 +45,39 @@ test('withTimeout resolves fast operations, supports disabled timeout, and rejec
   await assert.rejects(withTimeout('not-a-fn', 10), (e) => e.code === ERROR_CODES.INVALID_TYPE);
   await assert.rejects(withTimeout(() => {}, -1), (e) => e.code === ERROR_CODES.OUT_OF_RANGE);
 });
+
+test('withRetry succeeds after transient failures and stops immediately on permanent ones', async () => {
+  let attempts = 0;
+  const result = await withRetry(() => {
+    attempts += 1;
+    if (attempts < 3) throw Object.assign(new Error('reset'), { code: 'ECONNRESET' });
+    return 'recovered';
+  }, { retries: 2, retryDelayMs: 0, timeoutMs: 1000 }, 'flaky');
+  assert.equal(result, 'recovered');
+  assert.equal(attempts, 3);
+
+  let permanentCalls = 0;
+  await assert.rejects(
+    withRetry(() => {
+      permanentCalls += 1;
+      throw new LegacyArchiveError('invalid', ERROR_CODES.INVALID_DOCUMENT);
+    }, { retries: 3, retryDelayMs: 0 }, 'permanent'),
+    (e) => e.code === ERROR_CODES.INVALID_DOCUMENT,
+  );
+  assert.equal(permanentCalls, 1);
+});
+
+test('withRetry reports RETRY_EXHAUSTED with sanitized attempt history', async () => {
+  let calls = 0;
+  await assert.rejects(
+    withRetry(() => {
+      calls += 1;
+      throw Object.assign(new Error(`secret-value-${calls}`), { code: 'ETIMEDOUT' });
+    }, { retries: 2, retryDelayMs: 0, timeoutMs: 1000 }, 'network'),
+    (e) => e.code === ERROR_CODES.RETRY_EXHAUSTED
+      && e.details.attempts === 3
+      && e.details.failures.length === 3
+      && !e.message.includes('secret-value-1'),
+  );
+  assert.equal(calls, 3);
+});
