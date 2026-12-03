@@ -107,3 +107,25 @@ test('cleanupArtifacts removes files, tolerates ENOENT, and reports other failur
   assert.deepEqual(warnings, []);
   await assert.rejects(cleanupArtifacts(['a'], null), (e) => e.code === ERROR_CODES.INVALID_TYPE);
 });
+
+test('withCleanup preserves original error on successful cleanup and reports CLEANUP_FAILED otherwise', async () => {
+  const okMock = createUnlinkMock();
+  await assert.rejects(
+    withCleanup(() => Promise.reject(new LegacyArchiveError('original', ERROR_CODES.INVALID_FILE)), ['/tmp/partial'], okMock.fn),
+    (e) => e.code === ERROR_CODES.INVALID_FILE && e.message === 'original',
+  );
+  assert.deepEqual(okMock.calls, ['/tmp/partial']);
+
+  const failingMock = createUnlinkMock({ failingPaths: new Map([['/tmp/partial', 'permission denied']]) });
+  await assert.rejects(
+    withCleanup(() => Promise.reject(new Error('original failure')), ['/tmp/partial'], failingMock.fn),
+    (e) => e.code === ERROR_CODES.CLEANUP_FAILED && e.details.cleanupFailures === 1,
+  );
+
+  const disabledMock = createUnlinkMock();
+  await assert.rejects(
+    withCleanup(() => Promise.reject(new Error('original')), ['/tmp/partial'], disabledMock.fn, { cleanupOnFailure: false }),
+    /original/,
+  );
+  assert.deepEqual(disabledMock.calls, []);
+});
