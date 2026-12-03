@@ -81,3 +81,29 @@ test('withRetry reports RETRY_EXHAUSTED with sanitized attempt history', async (
   );
   assert.equal(calls, 3);
 });
+
+test('withRetry wraps timeouts as retryable failures then exhausts', async () => {
+  const deferred = createDeferred();
+  await assert.rejects(
+    withRetry(() => deferred.promise, { retries: 1, retryDelayMs: 0, timeoutMs: 8 }, 'hang'),
+    (e) => e.code === ERROR_CODES.RETRY_EXHAUSTED && e.details.attempts === 2,
+  );
+});
+
+test('cleanupArtifacts removes files, tolerates ENOENT, and reports other failures', async () => {
+  const mock = createUnlinkMock({ failingPaths: new Map([['/tmp/keep', new Error('busy')]]) });
+  const result = await cleanupArtifacts(['/tmp/a', '/tmp/missing', '/tmp/keep'], mock.fn);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.cleaned, ['/tmp/a', '/tmp/missing']);
+  assert.equal(result.failures.length, 1);
+  assert.equal(result.failures[0].path, '/tmp/keep');
+  assert.deepEqual(mock.calls, ['/tmp/a', '/tmp/missing', '/tmp/keep']);
+
+  const warnings = [];
+  const clean = await cleanupArtifacts(['/tmp/missing'], createUnlinkMock({
+    failingPaths: new Map([['/tmp/missing', Object.assign(new Error('gone'), { code: 'ENOENT' })]]),
+  }).fn, { onWarning: (path, message) => warnings.push({ path, message }) });
+  assert.equal(clean.ok, true);
+  assert.deepEqual(warnings, []);
+  await assert.rejects(cleanupArtifacts(['a'], null), (e) => e.code === ERROR_CODES.INVALID_TYPE);
+});
